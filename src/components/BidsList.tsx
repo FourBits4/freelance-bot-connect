@@ -58,7 +58,8 @@ const BidsList = ({ bids, projectId, isOwner, isAwarded, onAwardSuccess }: BidsL
       <h3 className="text-lg font-semibold mb-2">Bids ({bids.length})</h3>
       
       {bids.map((bid) => {
-        const profile = bid.profiles as any;
+        // Using type assertion to get the profiles data
+        const profileData = (bid as any).profiles || { full_name: 'Freelancer', avatar_url: 'https://placehold.co/40' };
         
         return (
           <Card key={bid.id} className={`${bid.status === 'accepted' ? 'border-green-500' : ''}`}>
@@ -67,13 +68,13 @@ const BidsList = ({ bids, projectId, isOwner, isAwarded, onAwardSuccess }: BidsL
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-10 bg-gray-200 rounded-full overflow-hidden">
                     <img 
-                      src={profile?.avatar_url || 'https://placehold.co/40'} 
-                      alt={profile?.full_name || 'Freelancer'} 
+                      src={profileData.avatar_url || 'https://placehold.co/40'} 
+                      alt={profileData.full_name || 'Freelancer'} 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
-                    <CardTitle className="text-base">{profile?.full_name || 'Freelancer'}</CardTitle>
+                    <CardTitle className="text-base">{profileData.full_name || 'Freelancer'}</CardTitle>
                     <CardDescription className="flex items-center text-xs">
                       <Calendar className="mr-1 h-3 w-3" />
                       Bid on {formatDate(bid.created_at)}
