@@ -97,7 +97,7 @@ export const getFreelancers = async (): Promise<Profile[]> => {
   return data || [];
 };
 
-export const getProfileById = async (id: string): Promise<Profile> => {
+export const getProfileById = async (id: string): Promise<any> => {
   try {
     const { data, error } = await supabase
       .from('profiles')

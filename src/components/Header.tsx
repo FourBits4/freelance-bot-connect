@@ -3,13 +3,20 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { getTelegramUser, initTelegramApp } from '@/services/telegramAuth';
+import { useAuth } from '@/context/AuthContext';
+import { LogOut } from 'lucide-react';
 
 const Header = () => {
-  const [user, setUser] = useState(getTelegramUser());
+  const [telegramUser, setTelegramUser] = useState(getTelegramUser());
+  const { user, signOut } = useAuth();
   
   useEffect(() => {
     initTelegramApp();
   }, []);
+  
+  const handleLogout = async () => {
+    await signOut();
+  };
   
   return (
     <header className="sticky top-0 z-30 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -20,26 +27,38 @@ const Header = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            {user ? (
+            {telegramUser ? (
               <div className="flex items-center gap-2">
-                {user.photo_url && (
+                {telegramUser.photo_url && (
                   <img 
-                    src={user.photo_url} 
-                    alt={user.first_name} 
+                    src={telegramUser.photo_url} 
+                    alt={telegramUser.first_name} 
                     className="w-8 h-8 rounded-full object-cover"
                   />
                 )}
                 <span className="text-sm font-medium hidden sm:inline-block">
-                  {user.first_name}
+                  {telegramUser.first_name}
                 </span>
+              </div>
+            ) : user ? (
+              <div className="flex items-center gap-2">
+                <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  onClick={handleLogout}
+                  className="flex items-center gap-1"
+                >
+                  <LogOut size={16} />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="outline" asChild>
                   <Link to="/register">Register</Link>
                 </Button>
-                <Button size="sm" variant="outline">
-                  Login
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/auth">Login</Link>
                 </Button>
               </div>
             )}
