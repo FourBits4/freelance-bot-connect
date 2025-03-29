@@ -1,0 +1,127 @@
+
+import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
+
+export type Profile = Database['public']['Tables']['profiles']['Row'];
+export type Project = Database['public']['Tables']['projects']['Row'];
+export type Bid = Database['public']['Tables']['bids']['Row'];
+
+// Project API functions
+export const getProjects = async (): Promise<Project[]> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*')
+    .order('created_at', { ascending: false });
+    
+  if (error) {
+    console.error('Error fetching projects:', error);
+    throw new Error('Failed to fetch projects');
+  }
+  
+  return data || [];
+};
+
+export const getProjectById = async (id: string): Promise<Project> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
+    .eq('id', id)
+    .single();
+    
+  if (error) {
+    console.error('Error fetching project:', error);
+    throw new Error('Failed to fetch project');
+  }
+  
+  return data;
+};
+
+export const createProject = async (projectData: Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at'>): Promise<Project> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .insert(projectData)
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error creating project:', error);
+    throw new Error('Failed to create project');
+  }
+  
+  return data;
+};
+
+// Bid API functions
+export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
+  const { data, error } = await supabase
+    .from('bids')
+    .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
+    .eq('project_id', projectId)
+    .order('created_at', { ascending: false });
+    
+  if (error) {
+    console.error('Error fetching bids:', error);
+    throw new Error('Failed to fetch bids');
+  }
+  
+  return data || [];
+};
+
+export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'updated_at' | 'status'>): Promise<Bid> => {
+  const { data, error } = await supabase
+    .from('bids')
+    .insert(bidData)
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error creating bid:', error);
+    throw new Error('Failed to create bid');
+  }
+  
+  return data;
+};
+
+// User/Profile API functions
+export const getFreelancers = async (): Promise<Profile[]> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*, freelancer_profiles(*)')
+    .eq('user_type', 'freelancer');
+    
+  if (error) {
+    console.error('Error fetching freelancers:', error);
+    throw new Error('Failed to fetch freelancers');
+  }
+  
+  return data || [];
+};
+
+export const getProfileById = async (id: string): Promise<Profile> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*, freelancer_profiles(*), client_profiles(*)')
+    .eq('id', id)
+    .single();
+    
+  if (error) {
+    console.error('Error fetching profile:', error);
+    throw new Error('Failed to fetch profile');
+  }
+  
+  return data;
+};
+
+// Award project function
+export const awardProject = async (projectId: string, freelancerId: string): Promise<void> => {
+  const { error } = await supabase
+    .rpc('award_project', { 
+      project_id: projectId, 
+      freelancer_id: freelancerId 
+    });
+    
+  if (error) {
+    console.error('Error awarding project:', error);
+    throw new Error('Failed to award project');
+  }
+};

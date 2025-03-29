@@ -1,44 +1,44 @@
 
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Users, Briefcase } from 'lucide-react';
+import { PlusCircle, Users, Briefcase, LogIn } from 'lucide-react';
 import Header from '@/components/Header';
 import SearchBar from '@/components/SearchBar';
 import JobListing from '@/components/JobListing';
 import FreelancerProfile from '@/components/FreelancerProfile';
-import AuthSection from '@/components/AuthSection';
 import JobPostForm from '@/components/JobPostForm';
-import { getJobs, getFreelancers, type Job, type Freelancer } from '@/services/apiService';
-import { getTelegramUser } from '@/services/telegramAuth';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/AuthContext';
+import { getProjects, getFreelancers, Project } from '@/services/supabaseService';
 
 const Index = () => {
   const { toast } = useToast();
-  const [authenticated, setAuthenticated] = useState(false);
+  const { user, isClient } = useAuth();
+  const navigate = useNavigate();
+  
   const [loading, setLoading] = useState(true);
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [freelancers, setFreelancers] = useState<Freelancer[]>([]);
-  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
-  const [filteredFreelancers, setFilteredFreelancers] = useState<Freelancer[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [freelancers, setFreelancers] = useState<any[]>([]);
+  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
+  const [filteredFreelancers, setFilteredFreelancers] = useState<any[]>([]);
   const [showJobForm, setShowJobForm] = useState(false);
   const [activeTab, setActiveTab] = useState('jobs');
   const [searchQuery, setSearchQuery] = useState('');
-  
-  const user = getTelegramUser();
   
   // Fetch data when component mounts
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [jobsData, freelancersData] = await Promise.all([
-          getJobs(),
+        const [projectsData, freelancersData] = await Promise.all([
+          getProjects(),
           getFreelancers()
         ]);
         
-        setJobs(jobsData);
-        setFilteredJobs(jobsData);
+        setProjects(projectsData);
+        setFilteredProjects(projectsData);
         setFreelancers(freelancersData);
         setFilteredFreelancers(freelancersData);
       } catch (error) {
@@ -54,12 +54,6 @@ const Index = () => {
     };
     
     fetchData();
-    
-    // Check if user is already authenticated via Telegram
-    const telegramUser = getTelegramUser();
-    if (telegramUser) {
-      setAuthenticated(true);
-    }
   }, [toast]);
   
   // Handle search functionality
@@ -67,7 +61,7 @@ const Index = () => {
     setSearchQuery(query);
     
     if (!query.trim()) {
-      setFilteredJobs(jobs);
+      setFilteredProjects(projects);
       setFilteredFreelancers(freelancers);
       return;
     }
@@ -75,42 +69,36 @@ const Index = () => {
     const lowerQuery = query.toLowerCase();
     
     if (activeTab === 'jobs') {
-      const filtered = jobs.filter(job => 
-        job.title.toLowerCase().includes(lowerQuery) || 
-        job.description.toLowerCase().includes(lowerQuery) ||
-        job.skills.some(skill => skill.toLowerCase().includes(lowerQuery))
+      const filtered = projects.filter(project => 
+        project.title.toLowerCase().includes(lowerQuery) || 
+        project.description.toLowerCase().includes(lowerQuery) ||
+        (project.skills && project.skills.some(skill => skill.toLowerCase().includes(lowerQuery)))
       );
-      setFilteredJobs(filtered);
+      setFilteredProjects(filtered);
     } else {
       const filtered = freelancers.filter(freelancer => 
-        freelancer.name.toLowerCase().includes(lowerQuery) || 
-        freelancer.bio.toLowerCase().includes(lowerQuery) ||
-        freelancer.skills.some(skill => skill.toLowerCase().includes(lowerQuery))
+        freelancer.full_name?.toLowerCase().includes(lowerQuery) || 
+        freelancer.bio?.toLowerCase().includes(lowerQuery) ||
+        (freelancer.freelancer_profiles?.skills && 
+         freelancer.freelancer_profiles.skills.some((skill: string) => skill.toLowerCase().includes(lowerQuery)))
       );
       setFilteredFreelancers(filtered);
     }
   };
   
   // Handle job posting success
-  const handleJobPostSuccess = () => {
+  const handleJobPostSuccess = async () => {
     setShowJobForm(false);
-    // In a real app, we would fetch the updated job listings
-    toast({
-      title: "Success",
-      description: "Your job has been posted successfully.",
-    });
+    
+    // Fetch updated projects
+    try {
+      const projectsData = await getProjects();
+      setProjects(projectsData);
+      setFilteredProjects(projectsData);
+    } catch (error) {
+      console.error('Error fetching updated projects:', error);
+    }
   };
-  
-  if (!authenticated) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-6">
-          <AuthSection onLogin={() => setAuthenticated(true)} />
-        </main>
-      </div>
-    );
-  }
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -129,22 +117,32 @@ const Index = () => {
                 Cancel
               </Button>
             </div>
-            <JobPostForm 
-              clientId={user?.id || 0} 
-              onSuccess={handleJobPostSuccess} 
-            />
+            <JobPostForm onSuccess={handleJobPostSuccess} />
           </div>
         ) : (
           <>
             <div className="mb-4 flex justify-between items-center">
               <h1 className="text-2xl font-bold text-tg-primary">FreelanceConnect</h1>
-              <Button 
-                onClick={() => setShowJobForm(true)}
-                className="bg-tg-primary hover:bg-tg-secondary"
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Post Job
-              </Button>
+              
+              {user ? (
+                isClient && (
+                  <Button 
+                    onClick={() => setShowJobForm(true)}
+                    className="bg-tg-primary hover:bg-tg-secondary"
+                  >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Post Job
+                  </Button>
+                )
+              ) : (
+                <Button 
+                  onClick={() => navigate('/auth')}
+                  className="bg-tg-primary hover:bg-tg-secondary"
+                >
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Sign In
+                </Button>
+              )}
             </div>
             
             <SearchBar onSearch={handleSearch} />
@@ -178,10 +176,22 @@ const Index = () => {
                       <div key={i} className="bg-muted rounded-md h-40 animate-pulse-light" />
                     ))}
                   </div>
-                ) : filteredJobs.length > 0 ? (
+                ) : filteredProjects.length > 0 ? (
                   <div className="space-y-4">
-                    {filteredJobs.map((job) => (
-                      <JobListing key={job.id} job={job} />
+                    {filteredProjects.map((project) => (
+                      <JobListing 
+                        key={project.id} 
+                        job={{
+                          id: parseInt(project.id),
+                          title: project.title,
+                          description: project.description,
+                          budget: parseFloat(project.budget.toString()),
+                          clientId: parseInt(project.client_id),
+                          skills: project.skills || [],
+                          createdAt: project.created_at
+                        }} 
+                        isAwarded={project.status === 'awarded'}
+                      />
                     ))}
                   </div>
                 ) : (
@@ -210,7 +220,17 @@ const Index = () => {
                 ) : filteredFreelancers.length > 0 ? (
                   <div className="space-y-4">
                     {filteredFreelancers.map((freelancer) => (
-                      <FreelancerProfile key={freelancer.id} freelancer={freelancer} />
+                      <FreelancerProfile 
+                        key={freelancer.id} 
+                        freelancer={{
+                          id: parseInt(freelancer.id),
+                          name: freelancer.full_name || 'Freelancer',
+                          bio: freelancer.bio || 'No bio provided',
+                          hourlyRate: freelancer.freelancer_profiles?.hourly_rate || 0,
+                          skills: freelancer.freelancer_profiles?.skills || [],
+                          profilePicture: freelancer.avatar_url || 'https://placehold.co/150'
+                        }} 
+                      />
                     ))}
                   </div>
                 ) : (

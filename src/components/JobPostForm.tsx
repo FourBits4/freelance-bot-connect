@@ -5,8 +5,10 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { createJob } from '@/services/apiService';
 import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
+import { useAuth } from '@/context/AuthContext';
+import { createProject } from '@/services/supabaseService';
 
 const AVAILABLE_SKILLS = [
   'React', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'Node.js', 
@@ -16,12 +18,12 @@ const AVAILABLE_SKILLS = [
 ];
 
 interface JobPostFormProps {
-  clientId: number;
   onSuccess?: () => void;
 }
 
-const JobPostForm = ({ clientId, onSuccess }: JobPostFormProps) => {
+const JobPostForm = ({ onSuccess }: JobPostFormProps) => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [budget, setBudget] = useState('');
@@ -39,6 +41,15 @@ const JobPostForm = ({ clientId, onSuccess }: JobPostFormProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "You need to be logged in to post a job.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     if (!title || !description || !budget || selectedSkills.length === 0) {
       toast({
         title: "Missing Information",
@@ -53,18 +64,15 @@ const JobPostForm = ({ clientId, onSuccess }: JobPostFormProps) => {
     try {
       const budgetValue = parseFloat(budget);
       
-      await createJob({
+      await createProject({
         title,
         description,
         budget: budgetValue,
-        skills: selectedSkills,
-        clientId
+        client_id: user.id,
+        skills: selectedSkills
       });
       
-      toast({
-        title: "Job Posted Successfully",
-        description: "Your job has been posted and is now visible to freelancers."
-      });
+      toast.success("Job Posted Successfully");
       
       // Reset form
       setTitle('');
@@ -76,10 +84,10 @@ const JobPostForm = ({ clientId, onSuccess }: JobPostFormProps) => {
       if (onSuccess) {
         onSuccess();
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "Failed to post job. Please try again.",
+        description: error.message || "Failed to post job. Please try again.",
         variant: "destructive"
       });
       console.error(error);

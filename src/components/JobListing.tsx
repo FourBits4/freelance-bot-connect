@@ -1,17 +1,20 @@
+
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Award } from 'lucide-react';
 import type { Job } from '@/services/apiService';
 
 interface JobListingProps {
   job: Job;
   detailed?: boolean;
+  isAwarded?: boolean;
+  awardedTo?: string;
 }
 
-const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
+const JobListing: React.FC<JobListingProps> = ({ job, detailed = false, isAwarded = false, awardedTo }) => {
   const navigate = useNavigate();
   const formattedDate = new Date(job.createdAt).toLocaleDateString('en-US', {
     month: 'short',
@@ -25,11 +28,16 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
   };
   
   return detailed ? (
-    <Card className="w-full max-w-md mx-auto mb-6">
+    <Card className="w-full mb-6">
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-xl">{job.title}</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-xl">{job.title}</CardTitle>
+              {isAwarded && (
+                <Badge className="bg-green-500">Awarded</Badge>
+              )}
+            </div>
             <CardDescription className="flex items-center mt-1 text-xs">
               <CalendarDays className="mr-1 h-3.5 w-3.5" />
               Posted {formattedDate}
@@ -43,6 +51,13 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
+          {isAwarded && awardedTo && (
+            <div className="bg-green-50 p-3 rounded-md flex items-center">
+              <Award className="text-green-600 mr-2 h-5 w-5" />
+              <p className="text-green-700 text-sm">This project was awarded to <strong>{awardedTo}</strong></p>
+            </div>
+          )}
+          
           <div>
             <h3 className="text-sm font-medium mb-1">Description</h3>
             <p className="text-sm text-foreground/90 whitespace-pre-line">
@@ -62,20 +77,27 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
           </div>
         </div>
       </CardContent>
-      <CardFooter>
-        <Button className="w-full bg-tg-primary hover:bg-tg-secondary">
-          Apply for this Job
-        </Button>
-      </CardFooter>
+      {!isAwarded && (
+        <CardFooter>
+          <Button className="w-full bg-tg-primary hover:bg-tg-secondary">
+            Apply for this Job
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   ) : (
     <Card 
-      className="w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow"
+      className={`w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow ${isAwarded ? 'border-green-500' : ''}`}
       onClick={handleClick}
     >
       <CardHeader className="pb-2">
         <div className="flex justify-between items-center">
-          <CardTitle className="text-base">{job.title}</CardTitle>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base">{job.title}</CardTitle>
+            {isAwarded && (
+              <Badge className="bg-green-500 text-xs">Awarded</Badge>
+            )}
+          </div>
           <span className="font-semibold text-tg-primary">${job.budget}</span>
         </div>
         <CardDescription className="text-xs flex items-center">

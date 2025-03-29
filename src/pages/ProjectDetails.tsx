@@ -2,42 +2,62 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
 import JobListing from '@/components/JobListing';
+import BidsList from '@/components/BidsList';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft } from 'lucide-react';
-import { getJobById, submitBid, type Job } from '@/services/apiService';
-import { getTelegramUser } from '@/services/telegramAuth';
+import { ArrowLeft, Award } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { 
+  getProjectById, 
+  getBidsByProjectId, 
+  createBid, 
+  Project, 
+  Bid 
+} from '@/services/supabaseService';
 
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [job, setJob] = useState<Job | null>(null);
+  const { user } = useAuth();
+  
+  const [project, setProject] = useState<Project | null>(null);
+  const [bids, setBids] = useState<Bid[]>([]);
   const [loading, setLoading] = useState(true);
   const [bidAmount, setBidAmount] = useState('');
   const [bidMessage, setBidMessage] = useState('');
   const [isBidding, setIsBidding] = useState(false);
-  
-  const user = getTelegramUser();
+  const [hasBid, setHasBid] = useState(false);
   
   useEffect(() => {
-    const fetchJobDetails = async () => {
+    const fetchData = async () => {
       if (!id) return;
       
       setLoading(true);
       try {
-        const jobData = await getJobById(parseInt(id));
-        setJob(jobData);
+        const [projectData, bidsData] = await Promise.all([
+          getProjectById(id),
+          getBidsByProjectId(id)
+        ]);
+        
+        setProject(projectData);
+        setBids(bidsData);
+        
+        // Check if current user has already bid
+        if (user) {
+          setHasBid(bidsData.some(bid => bid.freelancer_id === user.id));
+        }
       } catch (error) {
-        console.error('Error fetching job details:', error);
+        console.error('Error fetching data:', error);
         toast({
           title: "Error",
-          description: "Failed to load job details. Please try again.",
+          description: "Failed to load project details. Please try again.",
           variant: "destructive"
         });
       } finally {
@@ -45,8 +65,8 @@ const ProjectDetails = () => {
       }
     };
     
-    fetchJobDetails();
-  }, [id, toast]);
+    fetchData();
+  }, [id, user, toast]);
   
   const handleSubmitBid = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,13 +91,13 @@ const ProjectDetails = () => {
     
     setIsBidding(true);
     try {
-      await submitBid({
-        jobId: parseInt(id || '0'),
-        freelancerId: user.id,
+      if (!id) throw new Error("Project ID is missing");
+      
+      await createBid({
+        project_id: id,
+        freelancer_id: user.id,
         amount: parseFloat(bidAmount),
-        message: bidMessage,
-        status: 'pending',
-        createdAt: new Date().toISOString()
+        message: bidMessage
       });
       
       toast({
@@ -85,17 +105,36 @@ const ProjectDetails = () => {
         description: "Your bid has been submitted successfully!"
       });
       
+      // Refresh bids
+      const updatedBids = await getBidsByProjectId(id);
+      setBids(updatedBids);
+      setHasBid(true);
+      
       setBidAmount('');
       setBidMessage('');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error submitting bid:', error);
       toast({
         title: "Error",
-        description: "Failed to submit your bid. Please try again.",
+        description: error.message || "Failed to submit your bid. Please try again.",
         variant: "destructive"
       });
     } finally {
       setIsBidding(false);
+    }
+  };
+  
+  const handleAwardSuccess = async () => {
+    if (!id) return;
+    
+    try {
+      const updatedProject = await getProjectById(id);
+      setProject(updatedProject);
+      
+      const updatedBids = await getBidsByProjectId(id);
+      setBids(updatedBids);
+    } catch (error) {
+      console.error('Error refreshing data:', error);
     }
   };
   
@@ -113,18 +152,22 @@ const ProjectDetails = () => {
     );
   }
   
-  if (!job) {
+  if (!project) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 container py-8 text-center">
-          <h2 className="text-2xl font-bold mb-4">Job Not Found</h2>
-          <p className="text-muted-foreground mb-6">The job you're looking for doesn't exist or has been removed.</p>
+          <h2 className="text-2xl font-bold mb-4">Project Not Found</h2>
+          <p className="text-muted-foreground mb-6">The project you're looking for doesn't exist or has been removed.</p>
           <Button onClick={() => navigate('/')}>Back to Home</Button>
         </main>
       </div>
     );
   }
+  
+  const isOwner = user?.id === project.client_id;
+  const isAwarded = project.status === 'awarded';
+  const canBid = user && !isOwner && !hasBid && !isAwarded && user.user_metadata?.user_type === 'freelancer';
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -140,57 +183,122 @@ const ProjectDetails = () => {
           Back
         </Button>
         
-        <div className="space-y-6">
-          <JobListing job={job} detailed={true} />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2">
+            <JobListing 
+              job={{
+                id: parseInt(project.id),
+                title: project.title,
+                description: project.description,
+                budget: parseFloat(project.budget.toString()),
+                clientId: parseInt(project.client_id),
+                skills: project.skills || [],
+                createdAt: project.created_at
+              }} 
+              detailed={true} 
+              isAwarded={isAwarded}
+              awardedTo={project.awarded_to ? (project as any).profiles?.full_name : undefined}
+            />
+            
+            {/* List of bids (only visible to project owner) */}
+            {(isOwner || hasBid) && (
+              <div className="mt-6">
+                <BidsList 
+                  bids={bids} 
+                  projectId={project.id} 
+                  isOwner={isOwner} 
+                  isAwarded={isAwarded}
+                  onAwardSuccess={handleAwardSuccess}
+                />
+              </div>
+            )}
+          </div>
           
-          <Card className="max-w-md mx-auto">
-            <CardHeader>
-              <CardTitle className="text-lg">Submit Your Bid</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmitBid} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="bidAmount">Your Bid Amount ($)</Label>
-                  <Input
-                    id="bidAmount"
-                    type="number"
-                    min="1"
-                    step="0.01"
-                    placeholder="Enter amount"
-                    value={bidAmount}
-                    onChange={(e) => setBidAmount(e.target.value)}
-                    required
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="bidMessage">Cover Letter</Label>
-                  <Textarea
-                    id="bidMessage"
-                    placeholder="Explain why you're the right fit for this job..."
-                    value={bidMessage}
-                    onChange={(e) => setBidMessage(e.target.value)}
-                    className="min-h-[120px]"
-                    required
-                  />
-                </div>
-                
-                <Button 
-                  type="submit"
-                  className="w-full bg-tg-primary hover:bg-tg-secondary"
-                  disabled={isBidding || !user}
-                >
-                  {isBidding ? 'Submitting...' : 'Submit Bid'}
-                </Button>
-                
-                {!user && (
-                  <p className="text-sm text-destructive text-center">
-                    You need to be logged in to submit a bid
+          <div>
+            {canBid && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Submit Your Bid</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleSubmitBid} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="bidAmount">Your Bid Amount ($)</Label>
+                      <Input
+                        id="bidAmount"
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        placeholder="Enter amount"
+                        value={bidAmount}
+                        onChange={(e) => setBidAmount(e.target.value)}
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="bidMessage">Cover Letter</Label>
+                      <Textarea
+                        id="bidMessage"
+                        placeholder="Explain why you're the right fit for this job..."
+                        value={bidMessage}
+                        onChange={(e) => setBidMessage(e.target.value)}
+                        className="min-h-[120px]"
+                        required
+                      />
+                    </div>
+                    
+                    <Button 
+                      type="submit"
+                      className="w-full bg-tg-primary hover:bg-tg-secondary"
+                      disabled={isBidding}
+                    >
+                      {isBidding ? 'Submitting...' : 'Submit Bid'}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
+            
+            {hasBid && !isAwarded && (
+              <Card className="bg-green-50">
+                <CardContent className="pt-6">
+                  <p className="text-green-700 font-medium">You have submitted a bid for this project.</p>
+                  <p className="text-sm text-green-600 mt-2">The client will review all bids and may contact you for more information.</p>
+                </CardContent>
+              </Card>
+            )}
+            
+            {isAwarded && (
+              <Card className="bg-green-50">
+                <CardHeader>
+                  <CardTitle className="text-green-700 flex items-center">
+                    <Award className="mr-2 h-5 w-5" />
+                    Project Awarded
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-green-600">
+                    This project has been awarded to <strong>{(project as any).profiles?.full_name}</strong> on {new Date(project.awarded_at as string).toLocaleDateString()}.
                   </p>
-                )}
-              </form>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            )}
+            
+            {!user && (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center mb-4">Please log in to bid on this project</p>
+                  <Button 
+                    onClick={() => navigate('/auth')}
+                    className="w-full bg-tg-primary hover:bg-tg-secondary"
+                  >
+                    Login / Register
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </div>
       </main>
     </div>
