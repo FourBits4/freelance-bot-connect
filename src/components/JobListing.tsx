@@ -1,5 +1,5 @@
-
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,10 +12,17 @@ interface JobListingProps {
 }
 
 const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
+  const navigate = useNavigate();
   const formattedDate = new Date(job.createdAt).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric'
   });
+  
+  const handleClick = () => {
+    if (!detailed) {
+      navigate(`/projects/${job.id}`);
+    }
+  };
   
   return detailed ? (
     <Card className="w-full max-w-md mx-auto mb-6">
@@ -62,7 +69,10 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false }) => {
       </CardFooter>
     </Card>
   ) : (
-    <Card className="w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow">
+    <Card 
+      className="w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow"
+      onClick={handleClick}
+    >
       <CardHeader className="pb-2">
         <div className="flex justify-between items-center">
           <CardTitle className="text-base">{job.title}</CardTitle>

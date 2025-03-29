@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { getTelegramUser, initTelegramApp } from '@/services/telegramAuth';
 
@@ -15,10 +16,10 @@ const Header = () => {
       <div className="container flex h-14 max-w-screen-md items-center">
         <div className="flex flex-1 items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="font-bold text-tg-primary text-xl">FreelanceConnect</div>
+            <Link to="/" className="font-bold text-tg-primary text-xl">FreelanceConnect</Link>
           </div>
           
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             {user ? (
               <div className="flex items-center gap-2">
                 {user.photo_url && (
@@ -33,9 +34,14 @@ const Header = () => {
                 </span>
               </div>
             ) : (
-              <Button size="sm" variant="outline">
-                Login
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/register">Register</Link>
+                </Button>
+                <Button size="sm" variant="outline">
+                  Login
+                </Button>
+              </div>
             )}
           </div>
         </div>

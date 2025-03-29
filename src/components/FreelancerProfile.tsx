@@ -1,5 +1,5 @@
-
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,14 @@ interface FreelancerProfileProps {
 }
 
 const FreelancerProfile: React.FC<FreelancerProfileProps> = ({ freelancer, detailed = false }) => {
+  const navigate = useNavigate();
+  
+  const handleClick = () => {
+    if (!detailed) {
+      navigate(`/freelancers/${freelancer.id}`);
+    }
+  };
+  
   return detailed ? (
     <Card className="w-full max-w-md mx-auto mb-6">
       <CardHeader className="pb-4">
@@ -51,7 +59,10 @@ const FreelancerProfile: React.FC<FreelancerProfileProps> = ({ freelancer, detai
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow">
+    <Card 
+      className="w-full hover:border-tg-primary/20 transition-colors cursor-pointer card-shadow" 
+      onClick={handleClick}
+    >
       <CardHeader className="pb-2">
         <div className="flex items-center gap-3">
           <img 
