@@ -182,11 +182,11 @@ const Index = () => {
                       <JobListing 
                         key={project.id} 
                         job={{
-                          id: parseInt(project.id),
+                          id: project.id,
                           title: project.title,
                           description: project.description,
                           budget: parseFloat(project.budget.toString()),
-                          clientId: parseInt(project.client_id),
+                          clientId: project.client_id,
                           skills: project.skills || [],
                           createdAt: project.created_at
                         }} 
@@ -223,7 +223,7 @@ const Index = () => {
                       <FreelancerProfile 
                         key={freelancer.id} 
                         freelancer={{
-                          id: parseInt(freelancer.id),
+                          id: freelancer.id,
                           name: freelancer.full_name || 'Freelancer',
                           bio: freelancer.bio || 'No bio provided',
                           hourlyRate: freelancer.freelancer_profiles?.hourly_rate || 0,
