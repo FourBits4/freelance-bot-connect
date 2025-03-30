@@ -41,7 +41,7 @@ export interface Bid {
 // Mock data
 let JOBS: Job[] = [
   {
-    id: 1d0fa311-68f8-4634-bcbf-7b5917ef5554,
+    id: "1d0fa311-68f8-4634-bcbf-7b5917ef5554",
     title: "React Developer Needed for E-commerce Site",
     description: "Looking for an experienced React developer to build an e-commerce website with product listings, shopping cart, and checkout functionality.",
     budget: 2000,
@@ -50,7 +50,7 @@ let JOBS: Job[] = [
     createdAt: "2023-05-15T10:30:00Z"
   },
   {
-    id: 2,
+    id: "2",
     title: "Mobile App UI Design",
     description: "Need a talented UI designer to create a modern, clean interface for a fitness tracking mobile app. Experience with Figma required.",
     budget: 1500,
@@ -59,7 +59,7 @@ let JOBS: Job[] = [
     createdAt: "2023-05-18T09:15:00Z"
   },
   {
-    id: 3,
+    id: "3",
     title: "WordPress Website Customization",
     description: "Looking for a WordPress expert to customize an existing website with new features and design improvements.",
     budget: 800,
@@ -71,7 +71,7 @@ let JOBS: Job[] = [
 
 let FREELANCERS: Freelancer[] = [
   {
-    id: 201,
+    id: "201",
     name: "Alex Johnson",
     bio: "Full-stack developer with 5+ years of experience building web applications with React, Node.js, and MongoDB. Passionate about creating elegant, user-friendly solutions.",
     hourlyRate: 45,
@@ -79,7 +79,7 @@ let FREELANCERS: Freelancer[] = [
     profilePicture: "https://placehold.co/150"
   },
   {
-    id: 202,
+    id: "202",
     name: "Sarah Williams",
     bio: "UI/UX designer with a background in graphic design. Specialized in creating intuitive user interfaces and seamless user experiences for web and mobile applications.",
     hourlyRate: 40,
@@ -87,7 +87,7 @@ let FREELANCERS: Freelancer[] = [
     profilePicture: "https://placehold.co/150"
   },
   {
-    id: 203,
+    id: "203",
     name: "Michael Chen",
     bio: "Mobile app developer with expertise in React Native and Flutter. Built and published over 10 apps to the App Store and Google Play Store.",
     hourlyRate: 50,
@@ -98,17 +98,17 @@ let FREELANCERS: Freelancer[] = [
 
 let CLIENTS: Client[] = [
   {
-    id: 101,
+    id: "101",
     name: "TechStart Inc.",
     description: "Tech startup focused on developing innovative solutions for small businesses."
   },
   {
-    id: 102,
+    id: "102",
     name: "FitLife App",
     description: "Fitness app company helping users track workouts and nutrition."
   },
   {
-    id: 103,
+    id: "103",
     name: "Global Marketing Solutions",
     description: "Marketing agency providing services to international clients."
   }
@@ -123,7 +123,7 @@ export const getJobs = (): Promise<Job[]> => {
   });
 };
 
-export const getJobById = (id: number): Promise<Job> => {
+export const getJobById = (id: string): Promise<Job> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const job = JOBS.find(j => j.id === id);
