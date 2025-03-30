@@ -192,10 +192,10 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: Number(project.budget),
+                budget: typeof project.budget === 'string' ? parseFloat(project.budget) : Number(project.budget),
                 clientId: project.client_id,
                 skills: project.skills || [],
-                createdAt: project.created_at
+                createdAt: typeof project.created_at === 'string' ? project.created_at : new Date(project.created_at).toISOString()
               }} 
               detailed={true} 
               isAwarded={isAwarded}
