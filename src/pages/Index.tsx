@@ -33,9 +33,8 @@ const Index = () => {
       setLoading(true);
       try {
         const [projectsData, freelancersData] = await Promise.all([
-          getFreelancers(),
-          getProjects()
-          
+          getProjects(),
+          getFreelancers()
         ]);
         
         setProjects(projectsData);
