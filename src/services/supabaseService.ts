@@ -24,8 +24,9 @@ export const getProjects = async (): Promise<Project[]> => {
 export const getProjectById = async (id: string): Promise<Project> => {
   const { data, error } = await supabase
     .from('projects')
-    .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
-    .eq('id', id)
+    //.select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
+    .select('*')
+    //.eq('id', id)
     .single();
     
   if (error) {
