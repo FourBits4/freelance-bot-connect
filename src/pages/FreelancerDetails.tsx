@@ -17,6 +17,8 @@ import { formatDistanceToNow } from 'date-fns';
 
 const FreelancerDetails = () => {
   const { id } = useParams<{ id: string }>();
+  console.log("Freelancer ID:", id); 
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<any>(null);
@@ -27,7 +29,9 @@ const FreelancerDetails = () => {
       
       try {
         setLoading(true);
+        console.log("Fetching profile for ID:", id);
         const data = await getProfileById(id);
+        console.log("Fetched profile data:", data);
         setProfile(data);
         setError(null);
       } catch (err: any) {
