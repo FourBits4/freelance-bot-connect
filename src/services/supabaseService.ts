@@ -2,16 +2,9 @@
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
-// Define the base types from the database
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type Project = Database['public']['Tables']['projects']['Row'];
 export type Bid = Database['public']['Tables']['bids']['Row'];
-
-// Extended type for project with joined profile data
-export type ProjectWithProfiles = Project & {
-  client?: Profile;
-  freelancer?: Profile;
-};
 
 // Project API functions
 export const getProjects = async (): Promise<Project[]> => {
@@ -28,32 +21,19 @@ export const getProjects = async (): Promise<Project[]> => {
   return data || [];
 };
 
-export const getProjectById = async (id: string): Promise<ProjectWithProfiles> => {
-  try {
-    // Allow both UUID and numeric IDs
-    console.log('Fetching project with ID:', id);
+export const getProjectById = async (id: string): Promise<Project> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
+    .eq('id', id)
+    .single();
     
-    // Fix the duplicate table reference by using aliases for the joined tables
-    const { data, error } = await supabase
-      .from('projects')
-      .select(`
-        *,
-        client:profiles!projects_client_id_fkey(id, full_name, avatar_url),
-        freelancer:profiles!projects_awarded_to_fkey(id, full_name, avatar_url)
-      `)
-      .eq('id', id)
-      .single();
-      
-    if (error) {
-      console.error('Error fetching project:', error);
-      throw new Error('Failed to fetch project');
-    }
-    
-    return data as ProjectWithProfiles;
-  } catch (error) {
-    console.error('Error in getProjectById:', error);
+  if (error) {
+    console.error('Error fetching project:', error);
     throw new Error('Failed to fetch project');
   }
+  
+  return data;
 };
 
 export const createProject = async (projectData: Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at'>): Promise<Project> => {
@@ -73,25 +53,18 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
 
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
-  try {
-    console.log('Fetching bids for project ID:', projectId);
+  const { data, error } = await supabase
+    .from('bids')
+    .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
+    .eq('project_id', projectId)
+    .order('created_at', { ascending: false });
     
-    const { data, error } = await supabase
-      .from('bids')
-      .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
-      .eq('project_id', projectId)
-      .order('created_at', { ascending: false });
-      
-    if (error) {
-      console.error('Error fetching bids:', error);
-      throw new Error('Failed to fetch bids');
-    }
-    
-    return data || [];
-  } catch (error) {
-    console.error('Error in getBidsByProjectId:', error);
-    return [];
+  if (error) {
+    console.error('Error fetching bids:', error);
+    throw new Error('Failed to fetch bids');
   }
+  
+  return data || [];
 };
 
 export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'updated_at' | 'status'>): Promise<Bid> => {
@@ -124,26 +97,19 @@ export const getFreelancers = async (): Promise<Profile[]> => {
   return data || [];
 };
 
-export const getProfileById = async (id: string): Promise<any> => {
-  try {
-    console.log('Fetching profile with ID:', id);
+export const getProfileById = async (id: string): Promise<Profile> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*, freelancer_profiles(*), client_profiles(*)')
+    .eq('id', id)
+    .single();
     
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*, freelancer_profiles(*), client_profiles(*)')
-      .eq('id', id)
-      .single();
-      
-    if (error) {
-      console.error('Error fetching profile:', error);
-      throw new Error('Failed to fetch profile');
-    }
-    
-    return data;
-  } catch (error) {
-    console.error('Error in getProfileById:', error);
+  if (error) {
+    console.error('Error fetching profile:', error);
     throw new Error('Failed to fetch profile');
   }
+  
+  return data;
 };
 
 // Award project function

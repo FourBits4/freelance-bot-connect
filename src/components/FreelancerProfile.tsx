@@ -16,7 +16,7 @@ const FreelancerProfile: React.FC<FreelancerProfileProps> = ({ freelancer, detai
   
   const handleClick = () => {
     if (!detailed) {
-      navigate(`/freelancers/${freelancer.id.toString()}`);
+      navigate(`/freelancers/${freelancer.id}`);
     }
   };
   
