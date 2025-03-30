@@ -34,7 +34,7 @@ const Index = () => {
       try {
         const [projectsData, freelancersData] = await Promise.all([
           getProjects(),
-          //getFreelancers()
+          getFreelancers()
         ]);
         
         setProjects(projectsData);
