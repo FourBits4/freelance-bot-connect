@@ -10,11 +10,12 @@ interface ProjectInfoProps {
 }
 
 const ProjectInfo: React.FC<ProjectInfoProps> = ({ project, isAwarded, awardedToName }) => {
-  // Ensure budget is a number and created_at is a string for JobListing component
+  // Ensure budget is a number
   const projectBudget = typeof project.budget === 'string' 
     ? parseFloat(project.budget) 
     : Number(project.budget);
 
+  // Ensure created_at is a string
   const projectCreatedAt = typeof project.created_at === 'string' 
     ? project.created_at 
     : new Date(project.created_at).toISOString();
@@ -22,11 +23,11 @@ const ProjectInfo: React.FC<ProjectInfoProps> = ({ project, isAwarded, awardedTo
   return (
     <JobListing 
       job={{
-        id: project.id,
+        id: parseInt(project.id),
         title: project.title,
         description: project.description,
         budget: projectBudget,
-        clientId: project.client_id,
+        clientId: parseInt(project.client_id),
         skills: project.skills || [],
         createdAt: projectCreatedAt
       }} 

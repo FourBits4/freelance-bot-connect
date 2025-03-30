@@ -30,11 +30,8 @@ export const getProjects = async (): Promise<Project[]> => {
 
 export const getProjectById = async (id: string): Promise<ProjectWithProfiles> => {
   try {
-    // Validate UUID format to prevent SQL errors
-    if (!id || typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-      console.error('Invalid project ID format:', id);
-      throw new Error('Invalid project ID format');
-    }
+    // Allow both UUID and numeric IDs
+    console.log('Fetching project with ID:', id);
     
     // Fix the duplicate table reference by using aliases for the joined tables
     const { data, error } = await supabase
@@ -77,11 +74,7 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
   try {
-    // Check if projectId is a valid UUID
-    if (!projectId || typeof projectId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
-      console.error('Invalid project ID format:', projectId);
-      return [];
-    }
+    console.log('Fetching bids for project ID:', projectId);
     
     const { data, error } = await supabase
       .from('bids')
@@ -133,11 +126,7 @@ export const getFreelancers = async (): Promise<Profile[]> => {
 
 export const getProfileById = async (id: string): Promise<any> => {
   try {
-    // Check if id is a valid UUID
-    if (!id || typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-      console.error('Invalid profile ID format:', id);
-      throw new Error('Invalid profile ID format');
-    }
+    console.log('Fetching profile with ID:', id);
     
     const { data, error } = await supabase
       .from('profiles')
