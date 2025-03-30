@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getProfileById } from '@/services/supabaseService';
@@ -28,11 +27,6 @@ const FreelancerDetails = () => {
       
       try {
         setLoading(true);
-        // Check if id is a valid UUID format
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-          throw new Error("Invalid profile ID format");
-        }
-        
         const data = await getProfileById(id);
         setProfile(data);
         setError(null);
@@ -84,9 +78,8 @@ const FreelancerDetails = () => {
     );
   }
   
-  // Safely access nested properties
-  const skills = profile.freelancer_profiles?.skills || [];
-  const hourlyRate = profile.freelancer_profiles?.hourly_rate || 0;
+  const skills = profile?.freelancer_profiles?.skills || [];
+  const hourlyRate = profile?.freelancer_profiles?.hourly_rate || 0;
   
   return (
     <div className="min-h-screen flex flex-col">
