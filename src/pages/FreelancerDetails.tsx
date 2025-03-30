@@ -122,7 +122,7 @@ const FreelancerDetails = () => {
     
     setIsDeleting(true);
     try {
-      await deleteFreelancer(parseInt(id || '0'));
+      await deleteFreelancer (id || '0');
       
       toast({
         title: "Success",
