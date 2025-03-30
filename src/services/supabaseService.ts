@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
@@ -12,12 +11,12 @@ export const getProjects = async (): Promise<Project[]> => {
     .from('projects')
     .select('*')
     .order('created_at', { ascending: false });
-    
+
   if (error) {
     console.error('Error fetching projects:', error);
     throw new Error('Failed to fetch projects');
   }
-  
+
   return data || [];
 };
 
@@ -27,12 +26,12 @@ export const getProjectById = async (id: string): Promise<Project> => {
     .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
     .eq('id', id)
     .single();
-    
+
   if (error) {
     console.error('Error fetching project:', error);
     throw new Error('Failed to fetch project');
   }
-  
+
   return data;
 };
 
@@ -42,12 +41,12 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
     .insert(projectData)
     .select()
     .single();
-    
+
   if (error) {
     console.error('Error creating project:', error);
     throw new Error('Failed to create project');
   }
-  
+
   return data;
 };
 
@@ -58,12 +57,12 @@ export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
     .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
     .eq('project_id', projectId)
     .order('created_at', { ascending: false });
-    
+
   if (error) {
     console.error('Error fetching bids:', error);
     throw new Error('Failed to fetch bids');
   }
-  
+
   return data || [];
 };
 
@@ -73,12 +72,12 @@ export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'update
     .insert(bidData)
     .select()
     .single();
-    
+
   if (error) {
     console.error('Error creating bid:', error);
     throw new Error('Failed to create bid');
   }
-  
+
   return data;
 };
 
@@ -88,12 +87,12 @@ export const getFreelancers = async (): Promise<Profile[]> => {
     .from('profiles')
     .select('*, freelancer_profiles(*)')
     .eq('user_type', 'freelancer');
-    
+
   if (error) {
     console.error('Error fetching freelancers:', error);
     throw new Error('Failed to fetch freelancers');
   }
-  
+
   return data || [];
 };
 
@@ -103,12 +102,12 @@ export const getProfileById = async (id: string): Promise<Profile> => {
     .select('*, freelancer_profiles(*), client_profiles(*)')
     .eq('id', id)
     .single();
-    
+
   if (error) {
     console.error('Error fetching profile:', error);
     throw new Error('Failed to fetch profile');
   }
-  
+
   return data;
 };
 
@@ -119,7 +118,7 @@ export const awardProject = async (projectId: string, freelancerId: string): Pro
       project_id: projectId, 
       freelancer_id: freelancerId 
     });
-    
+
   if (error) {
     console.error('Error awarding project:', error);
     throw new Error('Failed to award project');
