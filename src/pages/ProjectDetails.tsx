@@ -171,6 +171,15 @@ const ProjectDetails = () => {
   const clientName = project.client?.full_name || 'Unknown Client';
   const awardedToName = project.freelancer?.full_name || 'Unknown Freelancer';
   
+  // Ensure budget is a number and created_at is a string for JobListing component
+  const projectBudget = typeof project.budget === 'string' 
+    ? parseFloat(project.budget) 
+    : Number(project.budget);
+
+  const projectCreatedAt = typeof project.created_at === 'string' 
+    ? project.created_at 
+    : new Date(project.created_at).toISOString();
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -192,10 +201,10 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: typeof project.budget === 'string' ? parseFloat(project.budget) : Number(project.budget),
+                budget: projectBudget,
                 clientId: project.client_id,
                 skills: project.skills || [],
-                createdAt: typeof project.created_at === 'string' ? project.created_at : new Date(project.created_at).toISOString()
+                createdAt: projectCreatedAt
               }} 
               detailed={true} 
               isAwarded={isAwarded}
