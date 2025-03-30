@@ -1,4 +1,3 @@
-//import { supabase } from './supabaseClient'; // Ensure Supabase client is initialized
 
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
