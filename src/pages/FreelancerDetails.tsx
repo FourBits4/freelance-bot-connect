@@ -39,7 +39,7 @@ const FreelancerDetails = () => {
       
       setLoading(true);
       try {
-        const freelancerData = await getFreelancerById(parseInt(id));
+        const freelancerData = await getFreelancerById(id);
         setFreelancer(freelancerData);
         
         // Initialize form state
