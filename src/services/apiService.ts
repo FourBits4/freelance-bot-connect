@@ -2,7 +2,7 @@
 // This is a mock API service that would be replaced with real API calls in a production app
 
 export interface Job {
-  id: number;
+  id: string;
   title: string;
   description: string;
   budget: number;
@@ -12,7 +12,7 @@ export interface Job {
 }
 
 export interface Freelancer {
-  id: number;
+  id: string;
   name: string;
   email?: string;
   bio: string;
@@ -22,7 +22,7 @@ export interface Freelancer {
 }
 
 export interface Client {
-  id: number;
+  id: string;
   name: string;
   email?: string;
   company?: string;
@@ -30,7 +30,7 @@ export interface Client {
 }
 
 export interface Bid {
-  jobId: number;
+  jobId: string;
   freelancerId: number;
   amount: number;
   message: string;
@@ -41,7 +41,7 @@ export interface Bid {
 // Mock data
 let JOBS: Job[] = [
   {
-    id: 1,
+    id: 1d0fa311-68f8-4634-bcbf-7b5917ef5554,
     title: "React Developer Needed for E-commerce Site",
     description: "Looking for an experienced React developer to build an e-commerce website with product listings, shopping cart, and checkout functionality.",
     budget: 2000,
