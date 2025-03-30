@@ -1,4 +1,6 @@
 
+import { supabase } from './supabaseClient'; // Ensure you have initialized your Supabase client
+
 // This is a mock API service that would be replaced with real API calls in a production app
 
 export interface Job {
@@ -123,26 +125,28 @@ export const getJobs = (): Promise<Job[]> => {
   });
 };
 
-export const getJobById = (id: string): Promise<Job> => {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      const job = JOBS.find(j => j.id === id);
-      if (job) {
-        resolve(job);
-      } else {
-        reject(new Error('Job not found'));
-      }
-    }, 500);
-  });
+export const getJobById = async (id: string): Promise<any> => {
+  try {
+    console.log('Fetching job with ID:', id);
+    const { data, error } = await supabase
+      .from('projects') // Replace 'jobs' with your actual table name
+      .select('*') // Select all columns; you can specify specific columns if needed
+      .eq('id', id) // Filter by the job ID
+      .single(); // Ensure only one row is returned
+
+    if (error) {
+      console.error('Error fetching job:', error.message);
+      throw new Error('Failed to fetch job');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Unexpected error in getJobById:', error);
+    throw new Error('Unexpected error occurred while fetching job');
+  }
 };
 
-export const getFreelancers = (): Promise<Freelancer[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(FREELANCERS), 500);
-  });
-};
-
-export const getFreelancerById = (id: number): Promise<Freelancer> => {
+export const getFreelancerById = (id: string): Promise<Freelancer> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const freelancer = FREELANCERS.find(f => f.id === id);
@@ -155,7 +159,7 @@ export const getFreelancerById = (id: number): Promise<Freelancer> => {
   });
 };
 
-export const getClientById = (id: number): Promise<Client> => {
+export const getClientById = (id: string): Promise<Client> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const client = CLIENTS.find(c => c.id === id);
@@ -177,7 +181,7 @@ export const updateFreelancer = (freelancer: Freelancer): Promise<Freelancer> =>
   });
 };
 
-export const deleteFreelancer = (id: number): Promise<boolean> => {
+export const deleteFreelancer = (id: string): Promise<boolean> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       FREELANCERS = FREELANCERS.filter(f => f.id !== id);
@@ -195,7 +199,7 @@ export const submitBid = (bid: Bid): Promise<Bid> => {
   });
 };
 
-export const getBidsByJobId = (jobId: number): Promise<Bid[]> => {
+export const getBidsByJobId = (jobId: string): Promise<Bid[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const bids = BIDS.filter(b => b.jobId === jobId);
@@ -204,7 +208,7 @@ export const getBidsByJobId = (jobId: number): Promise<Bid[]> => {
   });
 };
 
-export const getBidsByFreelancerId = (freelancerId: number): Promise<Bid[]> => {
+export const getBidsByFreelancerId = (freelancerId: string): Promise<Bid[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const bids = BIDS.filter(b => b.freelancerId === freelancerId);
