@@ -27,19 +27,16 @@ const FreelancerDetails = () => {
     const fetchFreelancerDetails = async () => {
       if (!id) return;
       
-      try {
-        setLoading(true);
-        console.log("Fetching profile for ID:", id);
-        const data = await getProfileById(id);
-        console.log("Fetched profile data:", data);
-        setProfile(data);
-        setError(null);
-      } catch (err: any) {
-        console.error('Error fetching freelancer details:', err);
-        setError(err.message || 'Failed to load freelancer details. Please try again.');
-      } finally {
-        setLoading(false);
-      }
+      export const getProfileById = async (id: string) => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', id)
+        .single();
+    if (error) throw error;
+    return data;
+};
+
     };
     
     fetchFreelancerDetails();
