@@ -2,17 +2,17 @@
 // This is a mock API service that would be replaced with real API calls in a production app
 
 export interface Job {
-  id: number;
+  id: string;
   title: string;
   description: string;
   budget: number;
-  clientId: number;
+  clientid: string;
   skills: string[];
   createdAt: string;
 }
 
 export interface Freelancer {
-  id: number;
+  id: string;
   name: string;
   email?: string;
   bio: string;
@@ -22,7 +22,7 @@ export interface Freelancer {
 }
 
 export interface Client {
-  id: number;
+  id: string;
   name: string;
   email?: string;
   company?: string;
@@ -30,8 +30,8 @@ export interface Client {
 }
 
 export interface Bid {
-  jobId: number;
-  freelancerId: number;
+  jobid: string;
+  freelancerid: string;
   amount: number;
   message: string;
   status: 'pending' | 'accepted' | 'rejected';
@@ -123,7 +123,7 @@ export const getJobs = (): Promise<Job[]> => {
   });
 };
 
-export const getJobById = (id: number): Promise<Job> => {
+export const getJobById = (id: string): Promise<Job> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const job = JOBS.find(j => j.id === id);
@@ -142,7 +142,7 @@ export const getFreelancers = (): Promise<Freelancer[]> => {
   });
 };
 
-export const getFreelancerById = (id: number): Promise<Freelancer> => {
+export const getFreelancerById = (id: string): Promise<Freelancer> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const freelancer = FREELANCERS.find(f => f.id === id);
@@ -155,7 +155,7 @@ export const getFreelancerById = (id: number): Promise<Freelancer> => {
   });
 };
 
-export const getClientById = (id: number): Promise<Client> => {
+export const getClientById = (id: string): Promise<Client> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const client = CLIENTS.find(c => c.id === id);
@@ -177,7 +177,7 @@ export const updateFreelancer = (freelancer: Freelancer): Promise<Freelancer> =>
   });
 };
 
-export const deleteFreelancer = (id: number): Promise<boolean> => {
+export const deleteFreelancer = (id: string): Promise<boolean> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       FREELANCERS = FREELANCERS.filter(f => f.id !== id);
@@ -195,7 +195,7 @@ export const submitBid = (bid: Bid): Promise<Bid> => {
   });
 };
 
-export const getBidsByJobId = (jobId: number): Promise<Bid[]> => {
+export const getBidsByJobId = (jobid: string): Promise<Bid[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const bids = BIDS.filter(b => b.jobId === jobId);
@@ -204,7 +204,7 @@ export const getBidsByJobId = (jobId: number): Promise<Bid[]> => {
   });
 };
 
-export const getBidsByFreelancerId = (freelancerId: number): Promise<Bid[]> => {
+export const getBidsByFreelancerId = (freelancerid: string): Promise<Bid[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const bids = BIDS.filter(b => b.freelancerId === freelancerId);
