@@ -2,9 +2,16 @@
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
+// Define the base types from the database
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type Project = Database['public']['Tables']['projects']['Row'];
 export type Bid = Database['public']['Tables']['bids']['Row'];
+
+// Extended type for project with joined profile data
+export type ProjectWithProfiles = Project & {
+  client?: Profile;
+  freelancer?: Profile;
+};
 
 // Project API functions
 export const getProjects = async (): Promise<Project[]> => {
@@ -21,8 +28,14 @@ export const getProjects = async (): Promise<Project[]> => {
   return data || [];
 };
 
-export const getProjectById = async (id: string): Promise<Project> => {
+export const getProjectById = async (id: string): Promise<ProjectWithProfiles> => {
   try {
+    // Validate UUID format to prevent SQL errors
+    if (!id || typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      console.error('Invalid project ID format:', id);
+      throw new Error('Invalid project ID format');
+    }
+    
     // Fix the duplicate table reference by using aliases for the joined tables
     const { data, error } = await supabase
       .from('projects')
@@ -39,7 +52,7 @@ export const getProjectById = async (id: string): Promise<Project> => {
       throw new Error('Failed to fetch project');
     }
     
-    return data;
+    return data as ProjectWithProfiles;
   } catch (error) {
     console.error('Error in getProjectById:', error);
     throw new Error('Failed to fetch project');

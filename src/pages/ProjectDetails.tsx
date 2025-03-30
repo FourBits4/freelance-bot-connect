@@ -16,7 +16,8 @@ import {
   getProjectById, 
   getBidsByProjectId, 
   createBid, 
-  Project, 
+  Project,
+  ProjectWithProfiles,
   Bid 
 } from '@/services/supabaseService';
 
@@ -26,7 +27,7 @@ const ProjectDetails = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   
-  const [project, setProject] = useState<Project | null>(null);
+  const [project, setProject] = useState<ProjectWithProfiles | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);
   const [loading, setLoading] = useState(true);
   const [bidAmount, setBidAmount] = useState('');
@@ -191,7 +192,7 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: parseFloat(project.budget.toString()),
+                budget: Number(project.budget),
                 clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at
