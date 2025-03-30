@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
-import { toast } from 'sonner';
 import Header from '@/components/Header';
 import JobListing from '@/components/JobListing';
 import BidsList from '@/components/BidsList';
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Award } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { 
   getProjectById, 
@@ -41,10 +40,8 @@ const ProjectDetails = () => {
       
       setLoading(true);
       try {
-        const [projectData, bidsData] = await Promise.all([
-          getProjectById(id),
-          getBidsByProjectId(id)
-        ]);
+        const projectData = await getProjectById(id);
+        const bidsData = await getBidsByProjectId(id);
         
         setProject(projectData);
         setBids(bidsData);
@@ -169,6 +166,10 @@ const ProjectDetails = () => {
   const isAwarded = project.status === 'awarded';
   const canBid = user && !isOwner && !hasBid && !isAwarded && user.user_metadata?.user_type === 'freelancer';
   
+  // Get client name from the joined profiles table
+  const clientName = project.client?.full_name || 'Unknown Client';
+  const awardedToName = project.freelancer?.full_name || 'Unknown Freelancer';
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -187,17 +188,17 @@ const ProjectDetails = () => {
           <div className="md:col-span-2">
             <JobListing 
               job={{
-                id: parseInt(project.id),
+                id: project.id,
                 title: project.title,
                 description: project.description,
                 budget: parseFloat(project.budget.toString()),
-                clientId: parseInt(project.client_id),
+                clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at
               }} 
               detailed={true} 
               isAwarded={isAwarded}
-              awardedTo={project.awarded_to ? (project as any).profiles?.full_name : undefined}
+              awardedTo={isAwarded ? awardedToName : undefined}
             />
             
             {/* List of bids (only visible to project owner) */}
@@ -273,13 +274,13 @@ const ProjectDetails = () => {
               <Card className="bg-green-50">
                 <CardHeader>
                   <CardTitle className="text-green-700 flex items-center">
-                    <Award className="mr-2 h-5 w-5" />
+                    <span className="mr-2">🏆</span>
                     Project Awarded
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-green-600">
-                    This project has been awarded to <strong>{(project as any).profiles?.full_name}</strong> on {new Date(project.awarded_at as string).toLocaleDateString()}.
+                    This project has been awarded to <strong>{awardedToName}</strong> on {new Date(project.awarded_at as string).toLocaleDateString()}.
                   </p>
                 </CardContent>
               </Card>

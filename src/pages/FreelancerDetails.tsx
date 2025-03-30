@@ -28,12 +28,17 @@ const FreelancerDetails = () => {
       
       try {
         setLoading(true);
+        // Check if id is a valid UUID format
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+          throw new Error("Invalid profile ID format");
+        }
+        
         const data = await getProfileById(id);
         setProfile(data);
         setError(null);
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error fetching freelancer details:', err);
-        setError('Failed to load freelancer details. Please try again.');
+        setError(err.message || 'Failed to load freelancer details. Please try again.');
       } finally {
         setLoading(false);
       }

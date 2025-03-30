@@ -22,18 +22,28 @@ export const getProjects = async (): Promise<Project[]> => {
 };
 
 export const getProjectById = async (id: string): Promise<Project> => {
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
-    .eq('id', id)
-    .single();
+  try {
+    // Fix the duplicate table reference by using aliases for the joined tables
+    const { data, error } = await supabase
+      .from('projects')
+      .select(`
+        *,
+        client:profiles!projects_client_id_fkey(id, full_name, avatar_url),
+        freelancer:profiles!projects_awarded_to_fkey(id, full_name, avatar_url)
+      `)
+      .eq('id', id)
+      .single();
+      
+    if (error) {
+      console.error('Error fetching project:', error);
+      throw new Error('Failed to fetch project');
+    }
     
-  if (error) {
-    console.error('Error fetching project:', error);
+    return data;
+  } catch (error) {
+    console.error('Error in getProjectById:', error);
     throw new Error('Failed to fetch project');
   }
-  
-  return data;
 };
 
 export const createProject = async (projectData: Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at'>): Promise<Project> => {
@@ -53,18 +63,29 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
 
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
-  const { data, error } = await supabase
-    .from('bids')
-    .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
-    .eq('project_id', projectId)
-    .order('created_at', { ascending: false });
+  try {
+    // Check if projectId is a valid UUID
+    if (!projectId || typeof projectId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
+      console.error('Invalid project ID format:', projectId);
+      return [];
+    }
     
-  if (error) {
-    console.error('Error fetching bids:', error);
-    throw new Error('Failed to fetch bids');
+    const { data, error } = await supabase
+      .from('bids')
+      .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
+      .eq('project_id', projectId)
+      .order('created_at', { ascending: false });
+      
+    if (error) {
+      console.error('Error fetching bids:', error);
+      throw new Error('Failed to fetch bids');
+    }
+    
+    return data || [];
+  } catch (error) {
+    console.error('Error in getBidsByProjectId:', error);
+    return [];
   }
-  
-  return data || [];
 };
 
 export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'updated_at' | 'status'>): Promise<Bid> => {
@@ -99,6 +120,12 @@ export const getFreelancers = async (): Promise<Profile[]> => {
 
 export const getProfileById = async (id: string): Promise<any> => {
   try {
+    // Check if id is a valid UUID
+    if (!id || typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      console.error('Invalid profile ID format:', id);
+      throw new Error('Invalid profile ID format');
+    }
+    
     const { data, error } = await supabase
       .from('profiles')
       .select('*, freelancer_profiles(*), client_profiles(*)')
