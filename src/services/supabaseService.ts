@@ -124,27 +124,18 @@ export const getFreelancers = async (): Promise<Profile[]> => {
   return data || [];
 };
 
-export const getProfileById = async (id: string): Promise<any> => {
-  try {
-    console.log('Fetching profile with ID:', id);
-    
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*, freelancer_profiles(*), client_profiles(*)')
-      .eq('id', id)
-      .single();
-      
-    if (error) {
-      console.error('Error fetching profile:', error);
-      throw new Error('Failed to fetch profile');
-    }
-    
-    return data;
-  } catch (error) {
-    console.error('Error in getProfileById:', error);
-    throw new Error('Failed to fetch profile');
-  }
+export const getProfileById = async (id: string) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) throw error;
+
+  return data;
 };
+
 
 // Award project function
 export const awardProject = async (projectId: string, freelancerId: string): Promise<void> => {
