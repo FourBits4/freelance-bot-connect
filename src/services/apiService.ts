@@ -41,7 +41,7 @@ export interface Bid {
 
 // Fetch all jobs
 export const getJobs = async (): Promise<Job[]> => {
-  const { data, error } = await supabase.from('jobs').select('*');
+  const { data, error } = await supabase.from('projects').select('*');
   if (error) {
     throw new Error(`Error fetching jobs: ${error.message}`);
   }
@@ -50,7 +50,7 @@ export const getJobs = async (): Promise<Job[]> => {
 
 // Fetch a job by ID
 export const getJobById = async (id: string): Promise<Job> => {
-  const { data, error } = await supabase.from('jobs').select('*').eq('id', id).single();
+  const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
   if (error) {
     throw new Error(`Error fetching job by ID: ${error.message}`);
   }
@@ -59,7 +59,7 @@ export const getJobById = async (id: string): Promise<Job> => {
 
 // Fetch a freelancer by ID
 export const getFreelancerById = async (id: string): Promise<Freelancer> => {
-  const { data, error } = await supabase.from('freelancers').select('*').eq('id', id).single();
+  const { data, error } = await supabase.from('freelancer_profiles').select('*').eq('id', id).single();
   if (error) {
     throw new Error(`Error fetching freelancer: ${error.message}`);
   }
@@ -68,7 +68,7 @@ export const getFreelancerById = async (id: string): Promise<Freelancer> => {
 
 // Fetch a client by ID
 export const getClientById = async (id: string): Promise<Client> => {
-  const { data, error } = await supabase.from('clients').select('*').eq('id', id).single();
+  const { data, error } = await supabase.from('client_profiles').select('*').eq('id', id).single();
   if (error) {
     throw new Error(`Error fetching client: ${error.message}`);
   }
@@ -77,7 +77,7 @@ export const getClientById = async (id: string): Promise<Client> => {
 
 // Update a freelancer's details
 export const updateFreelancer = async (freelancer: Freelancer): Promise<Freelancer> => {
-  const { data, error } = await supabase.from('freelancers').update(freelancer).eq('id', freelancer.id).single();
+  const { data, error } = await supabase.from('freelancer_profiles').update(freelancer).eq('id', freelancer.id).single();
   if (error) {
     throw new Error(`Error updating freelancer: ${error.message}`);
   }
@@ -113,7 +113,7 @@ export const getBidsByFreelancerId = async (freelancerId: string): Promise<Bid[]
 
 // Create a new job
 export const createJob = async (job: Job): Promise<Job> => {
-  const { data, error } = await supabase.from('jobs').insert(job).single();
+  const { data, error } = await supabase.from('projects').insert(job).single();
   if (error) {
     throw new Error(`Error creating job: ${error.message}`);
   }
