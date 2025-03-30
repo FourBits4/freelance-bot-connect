@@ -24,23 +24,24 @@ const FreelancerDetails = () => {
   const [profile, setProfile] = useState<any>(null);
   
   useEffect(() => {
-    const fetchFreelancerDetails = async () => {
-      if (!id) return;
-      
-      export const getProfileById = async (id: string) => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', id)
-        .single();
-    if (error) throw error;
-    return data;
-};
+  const fetchFreelancerDetails = async () => {
+    if (!id) return;
 
-    };
-    
-    fetchFreelancerDetails();
-  }, [id]);
+    try {
+      setLoading(true);
+      const profileData = await getProfileById(id);
+      setProfile(profileData);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching freelancer details:', error);
+      setError(error.message || 'Failed to load freelancer details.');
+      setLoading(false);
+    }
+  };
+
+  fetchFreelancerDetails();
+}, [id]);
+
   
   if (loading) {
     return (
