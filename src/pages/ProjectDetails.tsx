@@ -194,7 +194,7 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: parseFloat(project.budget.toString()),
+                budget: project.budget,
                 clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at

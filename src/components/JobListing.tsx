@@ -27,6 +27,11 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false, isAwarde
     }
   };
   
+  // Handle budget display - ensure it's displayed properly whether it's a string or number
+  const displayBudget = typeof job.budget === 'string' 
+    ? parseFloat(job.budget).toFixed(2) 
+    : job.budget.toFixed(2);
+  
   return detailed ? (
     <Card className="w-full mb-6">
       <CardHeader>
@@ -44,7 +49,7 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false, isAwarde
             </CardDescription>
           </div>
           <div className="text-right">
-            <span className="text-lg font-bold text-tg-primary">${job.budget}</span>
+            <span className="text-lg font-bold text-tg-primary">${displayBudget}</span>
             <p className="text-xs text-muted-foreground">Budget</p>
           </div>
         </div>
@@ -98,7 +103,7 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false, isAwarde
               <Badge className="bg-green-500 text-xs">Awarded</Badge>
             )}
           </div>
-          <span className="font-semibold text-tg-primary">${job.budget}</span>
+          <span className="font-semibold text-tg-primary">${displayBudget}</span>
         </div>
         <CardDescription className="text-xs flex items-center">
           <CalendarDays className="mr-1 h-3.5 w-3.5" />
