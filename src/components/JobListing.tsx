@@ -29,8 +29,8 @@ const JobListing: React.FC<JobListingProps> = ({ job, detailed = false, isAwarde
   
   // Handle budget display - ensure it's displayed properly whether it's a string or number
   const displayBudget = typeof job.budget === 'string' 
-    ? parseFloat(job.budget).toFixed(2) 
-    : job.budget.toFixed(2);
+    ? job.budget 
+    : job.budget.toString();
   
   return detailed ? (
     <Card className="w-full mb-6">

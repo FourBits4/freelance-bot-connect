@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
-import { toast } from 'sonner';
+import { toast as sonnerToast } from 'sonner';
 import Header from '@/components/Header';
 import JobListing from '@/components/JobListing';
 import BidsList from '@/components/BidsList';
@@ -104,10 +104,7 @@ const ProjectDetails = () => {
         message: bidMessage
       });
       
-      toast({
-        title: "Success",
-        description: "Your bid has been submitted successfully!"
-      });
+      sonnerToast.success("Your bid has been submitted successfully!");
       
       // Refresh bids
       const updatedBids = await getBidsByProjectId(id);
@@ -172,6 +169,9 @@ const ProjectDetails = () => {
   const isOwner = user?.id === project.client_id;
   const isAwarded = project.status === 'awarded';
   const canBid = user && !isOwner && !hasBid && !isAwarded && user.user_metadata?.user_type === 'freelancer';
+
+  // Get the freelancer's name if the project is awarded
+  const awardedToName = project.awarded_to && project.freelancer ? project.freelancer.full_name : undefined;
   
   return (
     <div className="min-h-screen flex flex-col">
@@ -194,14 +194,14 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: project.budget,
+                budget: project.budget.toString(),
                 clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at
               }} 
               detailed={true} 
               isAwarded={isAwarded}
-              awardedTo={project.awarded_to ? (project as any).profiles?.full_name : undefined}
+              awardedTo={awardedToName}
             />
             
             {/* List of bids (only visible to project owner) */}
@@ -283,7 +283,8 @@ const ProjectDetails = () => {
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-green-600">
-                    This project has been awarded to <strong>{(project as any).profiles?.full_name}</strong> on {new Date(project.awarded_at as string).toLocaleDateString()}.
+                    This project has been awarded to <strong>{awardedToName || 'a freelancer'}</strong> 
+                    {project.awarded_at && ` on ${new Date(project.awarded_at).toLocaleDateString()}`}.
                   </p>
                 </CardContent>
               </Card>

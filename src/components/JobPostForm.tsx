@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,7 +71,8 @@ const JobPostForm = ({ onSuccess }: JobPostFormProps) => {
         skills: selectedSkills
       });
       
-      toast.success("Job Posted Successfully");
+      // Show success message
+      sonnerToast.success("Job posted successfully!");
       
       // Reset form
       setTitle('');

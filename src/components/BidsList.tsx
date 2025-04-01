@@ -1,18 +1,10 @@
 
 import React, { useState } from 'react';
-import { Button } from './ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { useToast } from './ui/use-toast';
-import { Check, Clock, X } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { formatDistanceToNow } from 'date-fns';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { ArrowUpDown, Clock, Check, X, Award } from 'lucide-react';
 import { Bid, awardProject } from '@/services/supabaseService';
 
 interface BidsListProps {
@@ -30,10 +22,71 @@ const BidsList: React.FC<BidsListProps> = ({
   isAwarded,
   onAwardSuccess 
 }) => {
-  const { toast } = useToast();
-  const [awardDialogOpen, setAwardDialogOpen] = useState(false);
-  const [selectedBid, setSelectedBid] = useState<Bid | null>(null);
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [isAwarding, setIsAwarding] = useState(false);
+  const [selectedBid, setSelectedBid] = useState<Bid | null>(null);
+  
+  const sortedBids = [...bids].sort((a, b) => {
+    if (sortOrder === 'asc') {
+      return a.amount - b.amount;
+    } else {
+      return b.amount - a.amount;
+    }
+  });
+  
+  const toggleSortOrder = () => {
+    setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+  };
+  
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+  
+  const getBidStatus = (status: string) => {
+    switch (status) {
+      case 'accepted':
+        return {
+          icon: <Check className="h-4 w-4 text-green-500" />,
+          text: 'Accepted',
+          className: 'text-green-500'
+        };
+      case 'rejected':
+        return {
+          icon: <X className="h-4 w-4 text-red-500" />,
+          text: 'Rejected',
+          className: 'text-red-500'
+        };
+      default:
+        return {
+          icon: <Clock className="h-4 w-4 text-amber-500" />,
+          text: 'Pending',
+          className: 'text-amber-500'
+        };
+    }
+  };
+  
+  const handleAwardProject = async (bid: Bid) => {
+    setIsAwarding(true);
+    try {
+      await awardProject(projectId, bid.freelancer_id);
+      
+      toast.success(`Project awarded to ${bid.profiles?.full_name || 'freelancer'} successfully!`);
+      
+      if (onAwardSuccess) {
+        onAwardSuccess();
+      }
+    } catch (error) {
+      console.error('Error awarding project:', error);
+      toast.error("Failed to award project. Please try again.");
+    } finally {
+      setIsAwarding(false);
+      setSelectedBid(null);
+    }
+  };
   
   if (bids.length === 0) {
     return (
@@ -42,148 +95,109 @@ const BidsList: React.FC<BidsListProps> = ({
           <CardTitle>Bids</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground text-center py-6">No bids have been submitted yet.</p>
+          <p className="text-center text-muted-foreground py-4">
+            No bids have been submitted for this project yet.
+          </p>
         </CardContent>
       </Card>
     );
   }
   
-  const handleAwardClick = (bid: Bid) => {
-    setSelectedBid(bid);
-    setAwardDialogOpen(true);
-  };
-  
-  const handleConfirmAward = async () => {
-    if (!selectedBid) return;
-    
-    setIsAwarding(true);
-    try {
-      await awardProject(projectId, selectedBid.freelancer_id);
-      
-      toast({
-        title: "Success",
-        description: "Project awarded successfully!"
-      });
-      
-      if (onAwardSuccess) {
-        onAwardSuccess();
-      }
-      
-      setAwardDialogOpen(false);
-    } catch (error: any) {
-      console.error('Error awarding project:', error);
-      toast({
-        title: "Error",
-        description: error.message || "Failed to award project. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsAwarding(false);
-    }
-  };
-  
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'accepted':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-            <Check className="w-3 h-3 mr-1" />
-            Accepted
-          </span>
-        );
-      case 'rejected':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-            <X className="w-3 h-3 mr-1" />
-            Rejected
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-            <Clock className="w-3 h-3 mr-1" />
-            Pending
-          </span>
-        );
-    }
-  };
-  
   return (
-    <>
-      <Card>
-        <CardHeader>
+    <Card>
+      <CardHeader className="pb-2">
+        <div className="flex justify-between items-center">
           <CardTitle>Bids ({bids.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {bids.map((bid) => {
-              // Safely access the profiles data
-              const freelancerName = bid.profiles ? bid.profiles.full_name : 'Unknown Freelancer';
-              const bidTime = formatDistanceToNow(new Date(bid.created_at), { addSuffix: true });
-              
-              return (
-                <div 
-                  key={bid.id} 
-                  className={`p-4 border rounded-lg ${bid.status === 'accepted' ? 'bg-green-50 border-green-200' : ''}`}
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <div className="font-medium">{freelancerName}</div>
-                      <div className="text-sm text-muted-foreground">Bid: ${parseFloat(bid.amount.toString()).toFixed(2)}</div>
-                      <div className="text-xs text-muted-foreground">{bidTime}</div>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-xs flex items-center" 
+            onClick={toggleSortOrder}
+          >
+            Price {sortOrder === 'asc' ? 'Low to High' : 'High to Low'}
+            <ArrowUpDown className="ml-1 h-3 w-3" />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {sortedBids.map(bid => {
+            // Get freelancer name from nested profiles object
+            const freelancerName = bid.profiles?.full_name || 'Anonymous Freelancer';
+            const bidStatus = getBidStatus(bid.status);
+            
+            return (
+              <div 
+                key={bid.id} 
+                className={`p-4 border rounded-md ${bid.status === 'accepted' ? 'bg-green-50 border-green-200' : ''}`}
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <div className="font-medium text-foreground">
+                      {freelancerName}
                     </div>
-                    <div className="flex items-center space-x-2">
-                      {getStatusBadge(bid.status)}
-                      {isOwner && !isAwarded && bid.status === 'pending' && (
-                        <Button 
-                          onClick={() => handleAwardClick(bid)} 
-                          size="sm"
-                          className="bg-tg-primary hover:bg-tg-secondary"
-                        >
-                          Award
-                        </Button>
-                      )}
+                    <div className="text-xs text-muted-foreground">
+                      Bid placed on {formatDate(bid.created_at)}
                     </div>
                   </div>
-                  {bid.message && (
-                    <div className="mt-3 p-3 bg-slate-50 rounded text-sm">
-                      {bid.message}
+                  <div className="text-right">
+                    <div className="font-bold text-tg-primary">${bid.amount}</div>
+                    <div className={`text-xs flex items-center justify-end ${bidStatus.className}`}>
+                      {bidStatus.icon}
+                      <span className="ml-1">{bidStatus.text}</span>
                     </div>
-                  )}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-      
-      <Dialog open={awardDialogOpen} onOpenChange={setAwardDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Award Project</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to award this project to{' '}
-              <span className="font-medium">
-                {selectedBid?.profiles ? selectedBid.profiles.full_name : 'this freelancer'}
-              </span>?
-              This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAwardDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button 
-              onClick={handleConfirmAward} 
-              disabled={isAwarding}
-              className="bg-tg-primary hover:bg-tg-secondary"
-            >
-              {isAwarding ? 'Awarding...' : 'Confirm Award'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+                
+                <div className="text-sm mt-2 p-3 bg-muted/50 rounded-md">
+                  {bid.message || 'No message provided with this bid.'}
+                </div>
+                
+                {isOwner && !isAwarded && bid.status === 'pending' && (
+                  <div className="mt-3 text-right">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button 
+                          className="bg-tg-primary hover:bg-tg-secondary"
+                          size="sm"
+                          onClick={() => setSelectedBid(bid)}
+                        >
+                          <Award className="mr-1 h-4 w-4" />
+                          Award Project
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Award Project</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to award this project to <strong>{freelancerName}</strong>? 
+                            This action cannot be undone, and all other bids will be rejected.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => {
+                              if (selectedBid) {
+                                handleAwardProject(selectedBid);
+                              }
+                            }}
+                            disabled={isAwarding}
+                            className="bg-tg-primary hover:bg-tg-secondary"
+                          >
+                            {isAwarding ? 'Awarding...' : 'Confirm Award'}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 

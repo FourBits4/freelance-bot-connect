@@ -24,9 +24,14 @@ export const getProjects = async (): Promise<Project[]> => {
 export const getProjectById = async (id: string): Promise<Project> => {
   console.log('Fetching project with ID:', id);
   
+  // Use the correct relationship syntax - specify which profiles relationship to use
   const { data, error } = await supabase
     .from('projects')
-    .select('*, profiles!inner(*)')
+    .select(`
+      *,
+      client:profiles!projects_client_id_fkey(*),
+      freelancer:profiles!projects_awarded_to_fkey(*)
+    `)
     .eq('id', id)
     .single();
     
@@ -59,7 +64,10 @@ export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
   
   const { data, error } = await supabase
     .from('bids')
-    .select('*, profiles(*)')
+    .select(`
+      *,
+      profiles(*)
+    `)
     .eq('project_id', projectId)
     .order('created_at', { ascending: false });
     

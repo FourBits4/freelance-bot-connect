@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
@@ -23,7 +22,6 @@ const FreelancerDetails = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   
-  // Edit form state
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
@@ -43,24 +41,23 @@ const FreelancerDetails = () => {
         const profileData = await getProfileById(id);
         console.log('Fetched profile data:', profileData);
         
-        // Create a freelancer object from the profile data
-        const freelancerData = {
+        const formattedProfile = {
           id: profileData.id,
-          name: profileData.full_name || 'Unnamed Freelancer',
+          name: profileData.full_name || 'Freelancer',
+          profilePicture: profileData.avatar_url || 'https://placehold.co/150',
           bio: profileData.bio || 'No bio provided',
-          hourlyRate: profileData.freelancer_profiles?.hourly_rate || 0,
-          skills: profileData.freelancer_profiles?.skills || [],
-          profilePicture: profileData.avatar_url || 'https://placehold.co/150'
+          hourlyRate: profileData.freelancer_profiles?.[0]?.hourly_rate || 0,
+          skills: profileData.freelancer_profiles?.[0]?.skills || [],
+          website: profileData.website || ''
         };
         
-        setFreelancer(freelancerData);
+        setFreelancer(formattedProfile);
         
-        // Initialize form state
-        setName(freelancerData.name);
-        setBio(freelancerData.bio);
-        setHourlyRate(freelancerData.hourlyRate.toString());
-        setSkills(freelancerData.skills.join(', '));
-        setProfilePicture(freelancerData.profilePicture || '');
+        setName(formattedProfile.name);
+        setBio(formattedProfile.bio);
+        setHourlyRate(formattedProfile.hourlyRate.toString());
+        setSkills(formattedProfile.skills.join(', '));
+        setProfilePicture(formattedProfile.profilePicture || '');
       } catch (error) {
         console.error('Error fetching freelancer details:', error);
         toast({

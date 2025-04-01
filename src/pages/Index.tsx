@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -27,7 +26,6 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState('jobs');
   const [searchQuery, setSearchQuery] = useState('');
   
-  // Fetch data when component mounts
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -56,7 +54,6 @@ const Index = () => {
     fetchData();
   }, [toast]);
   
-  // Handle search functionality
   const handleSearch = (query: string) => {
     setSearchQuery(query);
     
@@ -86,11 +83,9 @@ const Index = () => {
     }
   };
   
-  // Handle job posting success
   const handleJobPostSuccess = async () => {
     setShowJobForm(false);
     
-    // Fetch updated projects
     try {
       const projectsData = await getProjects();
       setProjects(projectsData);
@@ -185,7 +180,7 @@ const Index = () => {
                           id: project.id,
                           title: project.title,
                           description: project.description,
-                          budget: parseFloat(project.budget.toString()),
+                          budget: project.budget.toString(),
                           clientId: project.client_id,
                           skills: project.skills || [],
                           createdAt: project.created_at
