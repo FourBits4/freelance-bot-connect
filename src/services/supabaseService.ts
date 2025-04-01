@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
@@ -24,7 +23,6 @@ export const getProjects = async (): Promise<Project[]> => {
 export const getProjectById = async (id: string): Promise<Project> => {
   console.log('Fetching project with ID:', id);
   
-  // Use the correct relationship syntax - specify which profiles relationship to use
   const { data, error } = await supabase
     .from('projects')
     .select(`
@@ -124,6 +122,68 @@ export const getProfileById = async (id: string): Promise<Profile> => {
   }
   
   return data;
+};
+
+// Update profile functions
+export const updateProfile = async (
+  id: string,
+  profileData: Partial<Profile>
+): Promise<Profile> => {
+  console.log('Updating profile with ID:', id, 'data:', profileData);
+  
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(profileData)
+    .eq('id', id)
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error updating profile:', error);
+    throw new Error('Failed to update profile');
+  }
+  
+  return data;
+};
+
+export const updateFreelancerProfile = async (
+  id: string, 
+  freelancerData: { 
+    hourly_rate?: number; 
+    skills?: string[] 
+  }
+): Promise<void> => {
+  console.log('Updating freelancer profile with ID:', id, 'data:', freelancerData);
+  
+  const { error } = await supabase
+    .from('freelancer_profiles')
+    .update(freelancerData)
+    .eq('id', id);
+    
+  if (error) {
+    console.error('Error updating freelancer profile:', error);
+    throw new Error('Failed to update freelancer profile');
+  }
+};
+
+export const updateClientProfile = async (
+  id: string, 
+  clientData: { 
+    company?: string | null;
+    position?: string | null; 
+  }
+): Promise<void> => {
+  console.log('Updating client profile with ID:', id, 'data:', clientData);
+  
+  const { error } = await supabase
+    .from('client_profiles')
+    .update(clientData)
+    .eq('id', id);
+    
+  if (error) {
+    console.error('Error updating client profile:', error);
+    throw new Error('Failed to update client profile');
+  }
 };
 
 // Award project function

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
@@ -9,13 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Pencil, Save, Trash2 } from 'lucide-react';
-import { getProfileById } from '@/services/supabaseService';
-import { getTelegramUser } from '@/services/telegramAuth';
+import { getProfileById, updateProfile, updateFreelancerProfile } from '@/services/supabaseService';
+import { useAuth } from '@/context/AuthContext';
 
 const FreelancerDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [freelancer, setFreelancer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -27,9 +29,9 @@ const FreelancerDetails = () => {
   const [hourlyRate, setHourlyRate] = useState('');
   const [skills, setSkills] = useState('');
   const [profilePicture, setProfilePicture] = useState('');
+  const [website, setWebsite] = useState('');
   
-  const user = getTelegramUser();
-  const isProfileOwner = user && freelancer && user.id === freelancer.id;
+  const isProfileOwner = user && id && user.id === id;
   
   useEffect(() => {
     const fetchFreelancerDetails = async () => {
@@ -58,6 +60,7 @@ const FreelancerDetails = () => {
         setHourlyRate(formattedProfile.hourlyRate.toString());
         setSkills(formattedProfile.skills.join(', '));
         setProfilePicture(formattedProfile.profilePicture || '');
+        setWebsite(formattedProfile.website || '');
       } catch (error) {
         console.error('Error fetching freelancer details:', error);
         toast({
@@ -85,19 +88,42 @@ const FreelancerDetails = () => {
       return;
     }
     
+    if (!id) return;
+    
     setIsSaving(true);
     try {
+      // Prepare data for profile update
+      const profileData = {
+        full_name: name,
+        bio,
+        avatar_url: profilePicture,
+        website
+      };
+      
+      // Update the base profile
+      await updateProfile(id, profileData);
+      
+      // Prepare and update the freelancer-specific data
+      const skillsArray = skills.split(',').map(skill => skill.trim()).filter(skill => skill);
+      const freelancerData = {
+        hourly_rate: parseFloat(hourlyRate) || 0,
+        skills: skillsArray
+      };
+      
+      // Update the freelancer profile
+      await updateFreelancerProfile(id, freelancerData);
+      
+      // Update the local state
       const updatedFreelancer = {
         ...freelancer!,
         name,
         bio,
-        hourlyRate: parseFloat(hourlyRate),
-        skills: skills.split(',').map((skill: string) => skill.trim()),
-        profilePicture
+        hourlyRate: parseFloat(hourlyRate) || 0,
+        skills: skillsArray,
+        profilePicture,
+        website
       };
       
-      // TODO: Implement profile update functionality with supabase
-      // await updateFreelancer(updatedFreelancer);
       setFreelancer(updatedFreelancer);
       setIsEditing(false);
       
@@ -122,7 +148,7 @@ const FreelancerDetails = () => {
       return;
     }
     
-    if (!isProfileOwner) {
+    if (!isProfileOwner || !id) {
       toast({
         title: "Permission Denied",
         description: "You can only delete your own profile.",
@@ -134,7 +160,7 @@ const FreelancerDetails = () => {
     setIsDeleting(true);
     try {
       // TODO: Implement profile deletion functionality with supabase
-      // await deleteFreelancer(id || '');
+      // await deleteFreelancer(id);
       
       toast({
         title: "Success",
@@ -258,6 +284,16 @@ const FreelancerDetails = () => {
                       onChange={(e) => setSkills(e.target.value)}
                       placeholder="React, JavaScript, UI Design"
                       required
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="website">Website</Label>
+                    <Input
+                      id="website"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      placeholder="https://your-website.com"
                     />
                   </div>
                   
