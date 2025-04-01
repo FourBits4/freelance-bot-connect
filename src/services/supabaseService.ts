@@ -22,9 +22,11 @@ export const getProjects = async (): Promise<Project[]> => {
 };
 
 export const getProjectById = async (id: string): Promise<Project> => {
+  console.log('Fetching project with ID:', id);
+  
   const { data, error } = await supabase
     .from('projects')
-    .select('*, profiles!projects_client_id_fkey(full_name, avatar_url), profiles!projects_awarded_to_fkey(full_name, avatar_url)')
+    .select('*, profiles!inner(*)')
     .eq('id', id)
     .single();
     
@@ -53,9 +55,11 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
 
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
+  console.log('Fetching bids for project ID:', projectId);
+  
   const { data, error } = await supabase
     .from('bids')
-    .select('*, profiles!bids_freelancer_id_fkey(full_name, avatar_url, bio)')
+    .select('*, profiles(*)')
     .eq('project_id', projectId)
     .order('created_at', { ascending: false });
     
@@ -98,6 +102,8 @@ export const getFreelancers = async (): Promise<Profile[]> => {
 };
 
 export const getProfileById = async (id: string): Promise<Profile> => {
+  console.log('Fetching profile with ID:', id);
+  
   const { data, error } = await supabase
     .from('profiles')
     .select('*, freelancer_profiles(*), client_profiles(*)')

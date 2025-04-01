@@ -10,14 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { ArrowLeft, Pencil, Save, Trash2 } from 'lucide-react';
-import { getFreelancerById, updateFreelancer, deleteFreelancer, type Freelancer } from '@/services/apiService';
+import { getProfileById } from '@/services/supabaseService';
 import { getTelegramUser } from '@/services/telegramAuth';
 
 const FreelancerDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [freelancer, setFreelancer] = useState<Freelancer | null>(null);
+  const [freelancer, setFreelancer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -39,7 +39,20 @@ const FreelancerDetails = () => {
       
       setLoading(true);
       try {
-        const freelancerData = await getFreelancerById(parseInt(id));
+        console.log('Fetching freelancer profile with ID:', id);
+        const profileData = await getProfileById(id);
+        console.log('Fetched profile data:', profileData);
+        
+        // Create a freelancer object from the profile data
+        const freelancerData = {
+          id: profileData.id,
+          name: profileData.full_name || 'Unnamed Freelancer',
+          bio: profileData.bio || 'No bio provided',
+          hourlyRate: profileData.freelancer_profiles?.hourly_rate || 0,
+          skills: profileData.freelancer_profiles?.skills || [],
+          profilePicture: profileData.avatar_url || 'https://placehold.co/150'
+        };
+        
         setFreelancer(freelancerData);
         
         // Initialize form state
@@ -77,16 +90,17 @@ const FreelancerDetails = () => {
     
     setIsSaving(true);
     try {
-      const updatedFreelancer: Freelancer = {
+      const updatedFreelancer = {
         ...freelancer!,
         name,
         bio,
         hourlyRate: parseFloat(hourlyRate),
-        skills: skills.split(',').map(skill => skill.trim()),
+        skills: skills.split(',').map((skill: string) => skill.trim()),
         profilePicture
       };
       
-      await updateFreelancer(updatedFreelancer);
+      // TODO: Implement profile update functionality with supabase
+      // await updateFreelancer(updatedFreelancer);
       setFreelancer(updatedFreelancer);
       setIsEditing(false);
       
@@ -122,7 +136,8 @@ const FreelancerDetails = () => {
     
     setIsDeleting(true);
     try {
-      await deleteFreelancer(parseInt(id || '0'));
+      // TODO: Implement profile deletion functionality with supabase
+      // await deleteFreelancer(id || '');
       
       toast({
         title: "Success",

@@ -41,10 +41,14 @@ const ProjectDetails = () => {
       
       setLoading(true);
       try {
+        console.log('Fetching project with ID:', id);
         const [projectData, bidsData] = await Promise.all([
           getProjectById(id),
           getBidsByProjectId(id)
         ]);
+        
+        console.log('Fetched project data:', projectData);
+        console.log('Fetched bids data:', bidsData);
         
         setProject(projectData);
         setBids(bidsData);
@@ -187,11 +191,11 @@ const ProjectDetails = () => {
           <div className="md:col-span-2">
             <JobListing 
               job={{
-                id: parseInt(project.id),
+                id: project.id,
                 title: project.title,
                 description: project.description,
                 budget: parseFloat(project.budget.toString()),
-                clientId: parseInt(project.client_id),
+                clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at
               }} 
