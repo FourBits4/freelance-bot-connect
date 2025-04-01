@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -214,19 +215,22 @@ const Index = () => {
                   </div>
                 ) : filteredFreelancers.length > 0 ? (
                   <div className="space-y-4">
-                    {filteredFreelancers.map((freelancer) => (
-                      <FreelancerProfile 
-                        key={freelancer.id} 
-                        freelancer={{
-                          id: freelancer.id,
-                          name: freelancer.full_name || 'Freelancer',
-                          bio: freelancer.bio || 'No bio provided',
-                          hourlyRate: freelancer.freelancer_profiles?.hourly_rate || 0,
-                          skills: freelancer.freelancer_profiles?.skills || [],
-                          profilePicture: freelancer.avatar_url || 'https://placehold.co/150'
-                        }} 
-                      />
-                    ))}
+                    {filteredFreelancers.map((freelancer) => {
+                      const hourlyRate = freelancer.freelancer_profiles?.hourly_rate;
+                      return (
+                        <FreelancerProfile 
+                          key={freelancer.id} 
+                          freelancer={{
+                            id: freelancer.id,
+                            name: freelancer.full_name || 'Freelancer',
+                            bio: freelancer.bio || 'No bio provided',
+                            hourlyRate: hourlyRate ? Number(hourlyRate) : 0,
+                            skills: freelancer.freelancer_profiles?.skills || [],
+                            profilePicture: freelancer.avatar_url || 'https://placehold.co/150'
+                          }} 
+                        />
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-8">

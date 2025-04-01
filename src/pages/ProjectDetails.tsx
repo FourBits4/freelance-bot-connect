@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
-import { toast as sonnerToast } from 'sonner';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
 import JobListing from '@/components/JobListing';
 import BidsList from '@/components/BidsList';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Award } from 'lucide-react';
+import { ArrowLeft, Award, Edit } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { 
   getProjectById, 
@@ -24,7 +24,7 @@ import {
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { toast: uiToast } = useToast();
   const { user } = useAuth();
   
   const [project, setProject] = useState<Project | null>(null);
@@ -59,7 +59,7 @@ const ProjectDetails = () => {
         }
       } catch (error) {
         console.error('Error fetching data:', error);
-        toast({
+        uiToast({
           title: "Error",
           description: "Failed to load project details. Please try again.",
           variant: "destructive"
@@ -70,13 +70,13 @@ const ProjectDetails = () => {
     };
     
     fetchData();
-  }, [id, user, toast]);
+  }, [id, user, uiToast]);
   
   const handleSubmitBid = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!user) {
-      toast({
+      uiToast({
         title: "Authentication Required",
         description: "You need to be logged in to submit a bid.",
         variant: "destructive"
@@ -85,7 +85,7 @@ const ProjectDetails = () => {
     }
     
     if (!bidAmount || !bidMessage) {
-      toast({
+      uiToast({
         title: "Missing Information",
         description: "Please provide both bid amount and message.",
         variant: "destructive"
@@ -104,7 +104,7 @@ const ProjectDetails = () => {
         message: bidMessage
       });
       
-      sonnerToast.success("Your bid has been submitted successfully!");
+      toast.success("Your bid has been submitted successfully!");
       
       // Refresh bids
       const updatedBids = await getBidsByProjectId(id);
@@ -115,7 +115,7 @@ const ProjectDetails = () => {
       setBidMessage('');
     } catch (error: any) {
       console.error('Error submitting bid:', error);
-      toast({
+      uiToast({
         title: "Error",
         description: error.message || "Failed to submit your bid. Please try again.",
         variant: "destructive"
@@ -189,6 +189,20 @@ const ProjectDetails = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2">
+            <div className="flex justify-between items-start mb-4">
+              <h1 className="text-2xl font-bold">{project.title}</h1>
+              {isOwner && project.status === 'open' && (
+                <Button 
+                  onClick={() => navigate(`/projects/${project.id}/edit`)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Edit className="mr-1 h-4 w-4" />
+                  Edit Project
+                </Button>
+              )}
+            </div>
+            
             <JobListing 
               job={{
                 id: project.id,

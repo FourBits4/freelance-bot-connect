@@ -1,49 +1,94 @@
 
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { getTelegramUser, initTelegramApp } from '@/services/telegramAuth';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { LogOut, User, Briefcase, Settings } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import AuthSection from '@/components/AuthSection';
 
-const Header = () => {
-  const [user, setUser] = useState(getTelegramUser());
+const Header: React.FC = () => {
+  const { user, signOut, isClient } = useAuth();
+  const navigate = useNavigate();
   
-  useEffect(() => {
-    initTelegramApp();
-  }, []);
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/auth');
+  };
+  
+  const getInitials = (name: string) => {
+    return name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
+  };
   
   return (
-    <header className="sticky top-0 z-30 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-      <div className="container flex h-14 max-w-screen-md items-center">
-        <div className="flex flex-1 items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Link to="/" className="font-bold text-tg-primary text-xl">FreelanceConnect</Link>
-          </div>
+    <header className="border-b">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link to="/" className="font-semibold text-lg">
+            FreelanceConnect
+          </Link>
           
-          <div className="flex items-center gap-2">
-            {user ? (
-              <div className="flex items-center gap-2">
-                {user.photo_url && (
-                  <img 
-                    src={user.photo_url} 
-                    alt={user.first_name} 
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
-                )}
-                <span className="text-sm font-medium hidden sm:inline-block">
-                  {user.first_name}
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" asChild>
-                  <Link to="/register">Register</Link>
-                </Button>
-                <Button size="sm" variant="outline">
-                  Login
-                </Button>
-              </div>
+          <nav className="hidden md:flex gap-6">
+            <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+              Home
+            </Link>
+            {user && isClient && (
+              <Link to="/client/projects" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+                My Projects
+              </Link>
             )}
-          </div>
+          </nav>
+        </div>
+        
+        <div className="flex items-center gap-4">
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user.user_metadata?.avatar_url} alt={user.user_metadata?.full_name} />
+                    <AvatarFallback>
+                      {getInitials(user.user_metadata?.full_name || '')}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.user_metadata?.full_name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate(`/${user.user_metadata?.user_type}s/${user.id}`)}>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profile</span>
+                </DropdownMenuItem>
+                {isClient && (
+                  <DropdownMenuItem onClick={() => navigate('/client/projects')}>
+                    <Briefcase className="mr-2 h-4 w-4" />
+                    <span>My Projects</span>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <AuthSection />
+          )}
         </div>
       </div>
     </header>

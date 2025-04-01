@@ -1,9 +1,15 @@
+
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
 export type Profile = Database['public']['Tables']['profiles']['Row'];
-export type Project = Database['public']['Tables']['projects']['Row'];
-export type Bid = Database['public']['Tables']['bids']['Row'];
+export type Project = Database['public']['Tables']['projects']['Row'] & {
+  client?: Profile;
+  freelancer?: Profile;
+};
+export type Bid = Database['public']['Tables']['bids']['Row'] & {
+  profiles?: Profile;
+};
 
 // Project API functions
 export const getProjects = async (): Promise<Project[]> => {
@@ -41,7 +47,7 @@ export const getProjectById = async (id: string): Promise<Project> => {
   return data;
 };
 
-export const createProject = async (projectData: Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at'>): Promise<Project> => {
+export const createProject = async (projectData: Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at' | 'client' | 'freelancer'>): Promise<Project> => {
   const { data, error } = await supabase
     .from('projects')
     .insert(projectData)
@@ -56,6 +62,25 @@ export const createProject = async (projectData: Omit<Project, 'id' | 'created_a
   return data;
 };
 
+export const updateProject = async (
+  id: string,
+  projectData: Partial<Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at' | 'client_id' | 'client' | 'freelancer'>>
+): Promise<Project> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .update(projectData)
+    .eq('id', id)
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error updating project:', error);
+    throw new Error('Failed to update project');
+  }
+  
+  return data;
+};
+
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
   console.log('Fetching bids for project ID:', projectId);
@@ -64,7 +89,7 @@ export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
     .from('bids')
     .select(`
       *,
-      profiles(*)
+      profiles:profiles!bids_freelancer_id_fkey(*)
     `)
     .eq('project_id', projectId)
     .order('created_at', { ascending: false });
@@ -77,7 +102,7 @@ export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
   return data || [];
 };
 
-export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'updated_at' | 'status'>): Promise<Bid> => {
+export const createBid = async (bidData: Omit<Bid, 'id' | 'created_at' | 'updated_at' | 'status' | 'profiles'>): Promise<Bid> => {
   const { data, error } = await supabase
     .from('bids')
     .insert(bidData)
@@ -198,4 +223,20 @@ export const awardProject = async (projectId: string, freelancerId: string): Pro
     console.error('Error awarding project:', error);
     throw new Error('Failed to award project');
   }
+};
+
+// New function to get projects by client ID
+export const getProjectsByClientId = async (clientId: string): Promise<Project[]> => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*')
+    .eq('client_id', clientId)
+    .order('created_at', { ascending: false });
+    
+  if (error) {
+    console.error('Error fetching client projects:', error);
+    throw new Error('Failed to fetch client projects');
+  }
+  
+  return data || [];
 };

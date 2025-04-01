@@ -104,7 +104,7 @@ const BidsList: React.FC<BidsListProps> = ({
   }
   
   return (
-    <Card>
+    <Card id="bids">
       <CardHeader className="pb-2">
         <div className="flex justify-between items-center">
           <CardTitle>Bids ({bids.length})</CardTitle>

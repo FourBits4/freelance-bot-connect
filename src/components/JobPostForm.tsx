@@ -1,47 +1,64 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
+
+import React, { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
 import { useToast } from '@/components/ui/use-toast';
 import { toast } from 'sonner';
-import { useAuth } from '@/context/AuthContext';
 import { createProject } from '@/services/supabaseService';
+import { useAuth } from '@/context/AuthContext';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { X } from 'lucide-react';
 
-const AVAILABLE_SKILLS = [
-  'React', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'Node.js', 
-  'Python', 'Java', 'PHP', 'Design', 'UI/UX', 'Figma', 'Illustrator',
-  'Content Writing', 'SEO', 'Marketing', 'Flutter', 'React Native',
-  'iOS', 'Android', 'Swift', 'Kotlin'
-];
+const formSchema = z.object({
+  title: z.string().min(5, { message: 'Title must be at least 5 characters.' }),
+  description: z.string().min(20, { message: 'Description must be at least 20 characters.' }),
+  budget: z.coerce.number().positive({ message: 'Budget must be a positive number.' }),
+  skills: z.array(z.string()).optional(),
+});
 
 interface JobPostFormProps {
-  onSuccess?: () => void;
+  onSuccess: () => void;
 }
 
-const JobPostForm = ({ onSuccess }: JobPostFormProps) => {
-  const { toast } = useToast();
+const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
+  const { toast: uiToast } = useToast();
   const { user } = useAuth();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [budget, setBudget] = useState('');
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [skillInput, setSkillInput] = useState('');
   
-  const handleSkillToggle = (skill: string) => {
-    if (selectedSkills.includes(skill)) {
-      setSelectedSkills(selectedSkills.filter(s => s !== skill));
-    } else {
-      setSelectedSkills([...selectedSkills, skill]);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      budget: 0,
+      skills: [],
+    },
+  });
+  
+  const handleAddSkill = () => {
+    if (!skillInput.trim()) return;
+    
+    const currentSkills = form.getValues('skills') || [];
+    if (!currentSkills.includes(skillInput.trim())) {
+      form.setValue('skills', [...currentSkills, skillInput.trim()]);
     }
+    setSkillInput('');
   };
   
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const handleRemoveSkill = (skill: string) => {
+    const currentSkills = form.getValues('skills') || [];
+    form.setValue('skills', currentSkills.filter(s => s !== skill));
+  };
+  
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!user) {
-      toast({
+      uiToast({
         title: "Authentication Required",
         description: "You need to be logged in to post a job.",
         variant: "destructive"
@@ -49,128 +66,150 @@ const JobPostForm = ({ onSuccess }: JobPostFormProps) => {
       return;
     }
     
-    if (!title || !description || !budget || selectedSkills.length === 0) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all fields and select at least one skill.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    setLoading(true);
-    
+    setIsSubmitting(true);
     try {
-      const budgetValue = parseFloat(budget);
-      
       await createProject({
-        title,
-        description,
-        budget: budgetValue,
+        title: values.title,
+        description: values.description,
+        budget: values.budget,
         client_id: user.id,
-        skills: selectedSkills
+        skills: values.skills || []
       });
       
-      // Show success message
-      sonnerToast.success("Job posted successfully!");
-      
-      // Reset form
-      setTitle('');
-      setDescription('');
-      setBudget('');
-      setSelectedSkills([]);
-      
-      // Call success callback if provided
-      if (onSuccess) {
-        onSuccess();
-      }
+      toast.success("Your job post has been created successfully!");
+      form.reset();
+      onSuccess();
     } catch (error: any) {
-      toast({
+      console.error('Error posting job:', error);
+      uiToast({
         title: "Error",
-        description: error.message || "Failed to post job. Please try again.",
+        description: error.message || "Failed to create job post. Please try again.",
         variant: "destructive"
       });
-      console.error(error);
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
   
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <form onSubmit={handleSubmit}>
-        <CardHeader>
-          <CardTitle className="text-xl">Post a New Job</CardTitle>
-        </CardHeader>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Job Title</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter job title" {...field} />
+              </FormControl>
+              <FormDescription>
+                A clear, descriptive title will attract more freelancers.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="title">Job Title</Label>
-            <Input
-              id="title"
-              placeholder="e.g. Website Development"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Describe the job in detail..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[100px]"
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="budget">Budget (USD)</Label>
-            <Input
-              id="budget"
-              type="number"
-              placeholder="e.g. 500"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              min="1"
-              required
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label>Required Skills</Label>
-            <div className="flex flex-wrap gap-2">
-              {AVAILABLE_SKILLS.map((skill) => (
-                <Button
-                  key={skill}
-                  type="button"
-                  variant={selectedSkills.includes(skill) ? "default" : "outline"}
-                  className={`text-xs py-1 px-3 h-auto ${
-                    selectedSkills.includes(skill) ? "bg-tg-primary hover:bg-tg-secondary" : ""
-                  }`}
-                  onClick={() => handleSkillToggle(skill)}
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Job Description</FormLabel>
+              <FormControl>
+                <Textarea 
+                  placeholder="Describe your job in detail..." 
+                  className="min-h-[120px]" 
+                  {...field} 
+                />
+              </FormControl>
+              <FormDescription>
+                Provide details about requirements, deliverables, and timeline.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="budget"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Budget (USD)</FormLabel>
+              <FormControl>
+                <Input type="number" min="1" step="0.01" {...field} />
+              </FormControl>
+              <FormDescription>
+                Set a realistic budget for your job.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="skills"
+          render={() => (
+            <FormItem>
+              <FormLabel>Required Skills</FormLabel>
+              <div className="flex gap-2">
+                <Input
+                  value={skillInput}
+                  onChange={(e) => setSkillInput(e.target.value)}
+                  placeholder="Add skill"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSkill();
+                    }
+                  }}
+                />
+                <Button 
+                  type="button" 
+                  onClick={handleAddSkill}
+                  size="sm"
                 >
-                  {skill}
+                  Add
                 </Button>
-              ))}
-            </div>
-          </div>
-        </CardContent>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {form.watch('skills')?.map((skill) => (
+                  <Badge key={skill} className="px-3 py-1">
+                    {skill}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-5 w-5 p-0 ml-1"
+                      onClick={() => handleRemoveSkill(skill)}
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </Badge>
+                ))}
+              </div>
+              <FormDescription>
+                List the skills required for this job.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         
-        <CardFooter>
-          <Button 
-            type="submit" 
-            className="w-full bg-tg-primary hover:bg-tg-secondary"
-            disabled={loading}
+        <div className="flex justify-end pt-2">
+          <Button
+            type="submit"
+            className="bg-tg-primary hover:bg-tg-secondary"
+            disabled={isSubmitting}
           >
-            {loading ? "Posting..." : "Post Job"}
+            {isSubmitting ? 'Posting...' : 'Post Job'}
           </Button>
-        </CardFooter>
+        </div>
       </form>
-    </Card>
+    </Form>
   );
 };
 

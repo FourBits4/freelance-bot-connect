@@ -8,8 +8,10 @@ import { AuthProvider } from "@/context/AuthContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import ProjectDetails from "./pages/ProjectDetails";
+import ProjectEdit from "./pages/ProjectEdit";
 import FreelancerDetails from "./pages/FreelancerDetails";
 import ClientDetails from "./pages/ClientDetails";
+import ClientProjects from "./pages/ClientProjects";
 import Register from "./pages/Register";
 import Auth from "./pages/Auth";
 
@@ -25,8 +27,10 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/projects/:id" element={<ProjectDetails />} />
+            <Route path="/projects/:id/edit" element={<ProjectEdit />} />
             <Route path="/freelancers/:id" element={<FreelancerDetails />} />
             <Route path="/clients/:id" element={<ClientDetails />} />
+            <Route path="/client/projects" element={<ClientProjects />} />
             <Route path="/register" element={<Register />} />
             <Route path="/auth" element={<Auth />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
