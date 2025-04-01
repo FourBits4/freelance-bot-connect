@@ -39,7 +39,7 @@ const FreelancerDetails = () => {
       
       setLoading(true);
       try {
-        const freelancerData = await getFreelancerById(id);
+        const freelancerData = await getFreelancerById(parseInt(id));
         setFreelancer(freelancerData);
         
         // Initialize form state
@@ -122,7 +122,7 @@ const FreelancerDetails = () => {
     
     setIsDeleting(true);
     try {
-      await deleteFreelancer (id || '0');
+      await deleteFreelancer(parseInt(id || '0'));
       
       toast({
         title: "Success",
