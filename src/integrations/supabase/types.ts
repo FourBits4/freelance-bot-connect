@@ -164,6 +164,7 @@ export type Database = {
           budget: number
           client_id: string
           created_at: string
+          deadline: string | null
           description: string
           id: string
           skills: string[] | null
@@ -177,6 +178,7 @@ export type Database = {
           budget: number
           client_id: string
           created_at?: string
+          deadline?: string | null
           description: string
           id?: string
           skills?: string[] | null
@@ -190,6 +192,7 @@ export type Database = {
           budget?: number
           client_id?: string
           created_at?: string
+          deadline?: string | null
           description?: string
           id?: string
           skills?: string[] | null

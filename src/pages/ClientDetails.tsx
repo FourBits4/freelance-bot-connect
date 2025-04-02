@@ -1,95 +1,120 @@
-
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
 import Header from '@/components/Header';
-import { getProfileById, updateProfile, updateClientProfile } from '@/services/supabaseService';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { getProfileById, updateProfile, updateClientProfile } from '@/services/supabaseService';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+interface ClientDetailsProps {
+  id: string;
+  fullName: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  company: string | null;
+  position: string | null;
+  userType: string;
+}
 
 const ClientDetails = () => {
   const { id } = useParams<{ id: string }>();
-  const { toast: uiToast } = useToast();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const { user } = useAuth();
   
+  const [client, setClient] = useState<ClientDetailsProps | null>(null);
   const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
-  const [fullName, setFullName] = useState('');
-  const [bio, setBio] = useState('');
-  const [company, setCompany] = useState('');
-  const [position, setPosition] = useState('');
-  const [website, setWebsite] = useState('');
-  
-  const isCurrentUser = user?.id === id;
+  const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   useEffect(() => {
-    const fetchProfile = async () => {
+    const fetchClient = async () => {
       if (!id) return;
       
       setLoading(true);
       try {
         const profileData = await getProfileById(id);
-        setProfile(profileData);
-        
-        setFullName(profileData.full_name || '');
-        setBio(profileData.bio || '');
-        setWebsite(profileData.website || '');
-        
-        if (profileData.client_profiles && profileData.client_profiles[0]) {
-          setCompany(profileData.client_profiles[0].company || '');
-          setPosition(profileData.client_profiles[0].position || '');
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        uiToast({
-          title: "Error",
-          description: "Failed to load client profile. Please try again.",
-          variant: "destructive"
+        setClient({
+          id: profileData.id,
+          fullName: profileData.full_name,
+          bio: profileData.bio,
+          avatarUrl: profileData.avatar_url,
+          company: profileData.client_profiles?.[0]?.company || null,
+          position: profileData.client_profiles?.[0]?.position || null,
+          userType: profileData.user_type,
         });
-      } finally {
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching client:', error);
+        setError('Failed to load client profile');
         setLoading(false);
       }
     };
     
-    fetchProfile();
-  }, [id, uiToast]);
+    fetchClient();
+  }, [id]);
   
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  const handleEditClick = () => {
+    setIsEditing(true);
+  };
+  
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+  };
+  
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setClient(prevClient => ({
+      ...prevClient,
+      [name]: value,
+    } as ClientDetailsProps));
+  };
+  
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!id) return;
-    
-    setUpdating(true);
+    setIsSubmitting(true);
     try {
-      // Update main profile
+      if (!id) throw new Error('Client ID is missing');
+      
+      // Update core profile data
       await updateProfile(id, {
-        full_name: fullName,
-        bio,
-        website
+        full_name: client?.fullName,
+        bio: client?.bio,
       });
       
-      // Update client profile
+      // Update client specific data
       await updateClientProfile(id, {
-        company,
-        position
+        company: client?.company || null,
+        position: client?.position || null,
       });
       
-      toast.success("Profile updated successfully!");
-    } catch (error) {
+      setIsEditing(false);
+      toast({
+        title: "Success",
+        description: "Profile updated successfully!",
+      });
+    } catch (error: any) {
       console.error('Error updating profile:', error);
-      uiToast({
+      toast({
         title: "Error",
-        description: "Failed to update profile. Please try again.",
+        description: error.message || "Failed to update profile. Please try again.",
         variant: "destructive"
       });
     } finally {
-      setUpdating(false);
+      setIsSubmitting(false);
     }
+  };
+  
+  const getInitials = (name: string | null | undefined) => {
+    return name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
   };
   
   if (loading) {
@@ -106,143 +131,134 @@ const ClientDetails = () => {
     );
   }
   
-  if (!profile) {
+  if (error || !client) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 container py-8 text-center">
-          <h2 className="text-2xl font-bold mb-4">Profile Not Found</h2>
-          <p className="text-muted-foreground mb-6">The client profile you're looking for doesn't exist or has been removed.</p>
-          <Button onClick={() => window.history.back()}>Go Back</Button>
+        <main className="flex-1 container py-8">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="mb-4"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+          
+          <div className="text-center py-8">
+            <h2 className="text-2xl font-bold mb-4">Profile Not Found</h2>
+            <p className="text-muted-foreground mb-6">{error || "Failed to load profile"}</p>
+            <Button onClick={() => navigate('/')}>Return Home</Button>
+          </div>
         </main>
       </div>
     );
   }
-
-  // Extract client profile data safely
-  const clientProfile = profile.client_profiles?.[0] || {};
   
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 container py-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-4 mb-6">
-            <div>
-              <h1 className="text-2xl font-bold">{profile.full_name || 'Client'}</h1>
-              <p className="text-muted-foreground">{clientProfile.company || 'No company set'}</p>
-            </div>
-          </div>
-          
-          {isCurrentUser ? (
-            <div className="bg-white rounded-lg border p-6">
-              <h2 className="text-lg font-medium mb-4">Edit Profile</h2>
-              <form onSubmit={handleUpdateProfile} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
-                    <Input
-                      id="fullName"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Enter your full name"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="website">Website</Label>
-                    <Input
-                      id="website"
-                      value={website}
-                      onChange={(e) => setWebsite(e.target.value)}
-                      placeholder="Your website URL"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="company">Company</Label>
-                    <Input
-                      id="company"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Your company name"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="position">Position</Label>
-                    <Input
-                      id="position"
-                      value={position}
-                      onChange={(e) => setPosition(e.target.value)}
-                      placeholder="Your job title"
-                    />
-                  </div>
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="mb-4"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+        
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-2xl font-bold">Client Profile</CardTitle>
+              {!isEditing ? (
+                <Button onClick={handleEditClick}>Edit Profile</Button>
+              ) : (
+                <div>
+                  <Button 
+                    variant="outline" 
+                    className="mr-2" 
+                    onClick={handleCancelEdit}
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={handleSubmit} 
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? 'Saving...' : 'Save'}
+                  </Button>
                 </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="bio">Bio</Label>
-                  <Textarea
-                    id="bio"
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Tell us about yourself"
-                    className="min-h-[120px]"
-                  />
-                </div>
-                
-                <Button 
-                  type="submit" 
-                  className="bg-tg-primary hover:bg-tg-secondary"
-                  disabled={updating}
-                >
-                  {updating ? 'Saving...' : 'Save Changes'}
-                </Button>
-              </form>
+              )}
             </div>
-          ) : (
-            <div className="bg-white rounded-lg border p-6">
-              <h2 className="text-lg font-medium mb-4">Profile</h2>
-              
-              <div className="space-y-4">
-                {clientProfile.company && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Company</h3>
-                    <p>{clientProfile.company}</p>
-                  </div>
-                )}
-                
-                {clientProfile.position && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Position</h3>
-                    <p>{clientProfile.position}</p>
-                  </div>
-                )}
-                
-                {profile.bio && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Bio</h3>
-                    <p className="whitespace-pre-line">{profile.bio}</p>
-                  </div>
-                )}
-                
-                {profile.website && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">Website</h3>
-                    <a 
-                      href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
-                    >
-                      {profile.website}
-                    </a>
-                  </div>
-                )}
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center space-x-4 mb-6">
+              <Avatar className="h-16 w-16">
+                <AvatarImage src={client.avatarUrl} alt={client.fullName || "Client"} />
+                <AvatarFallback>{getInitials(client.fullName)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <h2 className="text-lg font-semibold">{client.fullName}</h2>
+                <p className="text-muted-foreground">{client.userType}</p>
               </div>
             </div>
-          )}
-        </div>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  type="text"
+                  id="fullName"
+                  name="fullName"
+                  value={client.fullName || ''}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  name="bio"
+                  value={client.bio || ''}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  className="min-h-[80px]"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="company">Company</Label>
+                <Input
+                  type="text"
+                  id="company"
+                  name="company"
+                  value={client.company || ''}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="position">Position</Label>
+                <Input
+                  type="text"
+                  id="position"
+                  name="position"
+                  value={client.position || ''}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

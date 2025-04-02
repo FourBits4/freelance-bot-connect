@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
@@ -194,7 +193,7 @@ const ProjectDetails = () => {
   const canBid = user && !isOwner && !hasBid && !isAwarded && user.user_metadata?.user_type === 'freelancer';
 
   // Format deadline if it exists
-  const formattedDeadline = project.deadline ? new Date(project.deadline).toLocaleDateString() : 'No deadline set';
+  const formattedDeadline = project?.deadline ? new Date(project.deadline).toLocaleDateString() : 'No deadline set';
 
   // Get the freelancer's name if the project is awarded
   const awardedToName = project.awarded_to && project.freelancer ? project.freelancer.full_name : undefined;

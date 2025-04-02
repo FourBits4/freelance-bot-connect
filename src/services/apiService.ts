@@ -1,14 +1,14 @@
-
 // This is a mock API service that would be replaced with real API calls in a production app
 
 export interface Job {
-  id: number;
+  id: string;
   title: string;
   description: string;
   budget: number;
-  clientId: number;
+  clientId: string;
   skills: string[];
   createdAt: string;
+  deadline?: string; // Make deadline optional
 }
 
 export interface Freelancer {
@@ -41,29 +41,29 @@ export interface Bid {
 // Mock data
 let JOBS: Job[] = [
   {
-    id: 1,
+    id: "1",
     title: "React Developer Needed for E-commerce Site",
     description: "Looking for an experienced React developer to build an e-commerce website with product listings, shopping cart, and checkout functionality.",
     budget: 2000,
-    clientId: 101,
+    clientId: "101",
     skills: ["React", "JavaScript", "HTML/CSS", "E-commerce"],
     createdAt: "2023-05-15T10:30:00Z"
   },
   {
-    id: 2,
+    id: "2",
     title: "Mobile App UI Design",
     description: "Need a talented UI designer to create a modern, clean interface for a fitness tracking mobile app. Experience with Figma required.",
     budget: 1500,
-    clientId: 102,
+    clientId: "102",
     skills: ["UI Design", "Figma", "Mobile App", "Fitness"],
     createdAt: "2023-05-18T09:15:00Z"
   },
   {
-    id: 3,
+    id: "3",
     title: "WordPress Website Customization",
     description: "Looking for a WordPress expert to customize an existing website with new features and design improvements.",
     budget: 800,
-    clientId: 103,
+    clientId: "103",
     skills: ["WordPress", "PHP", "CSS", "JavaScript"],
     createdAt: "2023-05-20T14:45:00Z"
   }

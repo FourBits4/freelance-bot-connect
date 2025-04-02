@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -19,6 +18,7 @@ const formSchema = z.object({
   description: z.string().min(20, { message: 'Description must be at least 20 characters.' }),
   budget: z.coerce.number().positive({ message: 'Budget must be a positive number.' }),
   skills: z.array(z.string()).optional(),
+  deadline: z.string().optional(),
 });
 
 interface JobPostFormProps {
@@ -38,6 +38,7 @@ const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
       description: '',
       budget: 0,
       skills: [],
+      deadline: '',
     },
   });
   
@@ -73,7 +74,8 @@ const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
         description: values.description,
         budget: values.budget,
         client_id: user.id,
-        skills: values.skills || []
+        skills: values.skills || [],
+        deadline: values.deadline
       });
       
       toast.success("Your job post has been created successfully!");
@@ -193,6 +195,23 @@ const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
               </div>
               <FormDescription>
                 List the skills required for this job.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="deadline"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Deadline</FormLabel>
+              <FormControl>
+                <Input type="date" {...field} />
+              </FormControl>
+              <FormDescription>
+                Set a deadline for your job.
               </FormDescription>
               <FormMessage />
             </FormItem>

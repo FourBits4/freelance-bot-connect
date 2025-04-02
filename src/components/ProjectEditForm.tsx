@@ -12,6 +12,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { X } from 'lucide-react';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { CalendarIcon } from 'lucide-react';
 
 interface ProjectEditFormProps {
   project: Project;
@@ -24,6 +29,7 @@ const formSchema = z.object({
   description: z.string().min(20, { message: 'Description must be at least 20 characters.' }),
   budget: z.coerce.number().positive({ message: 'Budget must be a positive number.' }),
   skills: z.array(z.string()).optional(),
+  deadline: z.date().optional(),
 });
 
 const ProjectEditForm: React.FC<ProjectEditFormProps> = ({ project, onSuccess, onCancel }) => {
@@ -38,6 +44,7 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({ project, onSuccess, o
       description: project.description,
       budget: project.budget,
       skills: project.skills || [],
+      deadline: project.deadline ? new Date(project.deadline) : undefined,
     },
   });
   
@@ -126,6 +133,49 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({ project, onSuccess, o
               </FormControl>
               <FormDescription>
                 Set a realistic budget for your project.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="deadline"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>Project Deadline</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full pl-3 text-left font-normal",
+                        !field.value && "text-muted-foreground"
+                      )}
+                    >
+                      {field.value ? (
+                        format(field.value, "PPP")
+                      ) : (
+                        <span>No deadline set</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    disabled={(date) => date < new Date()}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormDescription>
+                Set a deadline for this project (optional).
               </FormDescription>
               <FormMessage />
             </FormItem>
