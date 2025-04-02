@@ -81,6 +81,18 @@ export const updateProject = async (
   return data;
 };
 
+export const deleteProject = async (id: string): Promise<void> => {
+  const { error } = await supabase
+    .from('projects')
+    .delete()
+    .eq('id', id);
+    
+  if (error) {
+    console.error('Error deleting project:', error);
+    throw new Error('Failed to delete project');
+  }
+};
+
 // Bid API functions
 export const getBidsByProjectId = async (projectId: string): Promise<Bid[]> => {
   console.log('Fetching bids for project ID:', projectId);
@@ -221,7 +233,7 @@ export const awardProject = async (projectId: string, freelancerId: string): Pro
     
   if (error) {
     console.error('Error awarding project:', error);
-    throw new Error('Failed to award project');
+    throw new Error('Failed to award project: ' + error.message);
   }
 };
 

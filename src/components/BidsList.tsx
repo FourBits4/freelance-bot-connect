@@ -79,9 +79,9 @@ const BidsList: React.FC<BidsListProps> = ({
       if (onAwardSuccess) {
         onAwardSuccess();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error awarding project:', error);
-      toast.error("Failed to award project. Please try again.");
+      toast.error(`Failed to award project: ${error.message || "Please try again."}`);
     } finally {
       setIsAwarding(false);
       setSelectedBid(null);

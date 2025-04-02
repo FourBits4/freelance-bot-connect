@@ -11,12 +11,14 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Award, Edit } from 'lucide-react';
+import { ArrowLeft, Award, Edit, Trash2 } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/context/AuthContext';
 import { 
   getProjectById, 
   getBidsByProjectId, 
-  createBid, 
+  createBid,
+  deleteProject,
   Project, 
   Bid 
 } from '@/services/supabaseService';
@@ -33,6 +35,7 @@ const ProjectDetails = () => {
   const [bidAmount, setBidAmount] = useState('');
   const [bidMessage, setBidMessage] = useState('');
   const [isBidding, setIsBidding] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [hasBid, setHasBid] = useState(false);
   
   useEffect(() => {
@@ -138,6 +141,26 @@ const ProjectDetails = () => {
       console.error('Error refreshing data:', error);
     }
   };
+
+  const handleDeleteProject = async () => {
+    if (!id) return;
+    
+    setIsDeleting(true);
+    try {
+      await deleteProject(id);
+      toast.success("Project deleted successfully");
+      navigate('/client/projects');
+    } catch (error: any) {
+      console.error('Error deleting project:', error);
+      uiToast({
+        title: "Error",
+        description: error.message || "Failed to delete the project. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
   
   if (loading) {
     return (
@@ -170,6 +193,9 @@ const ProjectDetails = () => {
   const isAwarded = project.status === 'awarded';
   const canBid = user && !isOwner && !hasBid && !isAwarded && user.user_metadata?.user_type === 'freelancer';
 
+  // Format deadline if it exists
+  const formattedDeadline = project.deadline ? new Date(project.deadline).toLocaleDateString() : 'No deadline set';
+
   // Get the freelancer's name if the project is awarded
   const awardedToName = project.awarded_to && project.freelancer ? project.freelancer.full_name : undefined;
   
@@ -191,15 +217,49 @@ const ProjectDetails = () => {
           <div className="md:col-span-2">
             <div className="flex justify-between items-start mb-4">
               <h1 className="text-2xl font-bold">{project.title}</h1>
-              {isOwner && project.status === 'open' && (
-                <Button 
-                  onClick={() => navigate(`/projects/${project.id}/edit`)}
-                  variant="outline"
-                  size="sm"
-                >
-                  <Edit className="mr-1 h-4 w-4" />
-                  Edit Project
-                </Button>
+              {isOwner && (
+                <div className="flex gap-2">
+                  {project.status === 'open' && (
+                    <Button 
+                      onClick={() => navigate(`/projects/${project.id}/edit`)}
+                      variant="outline"
+                      size="sm"
+                    >
+                      <Edit className="mr-1 h-4 w-4" />
+                      Edit
+                    </Button>
+                  )}
+                  
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button 
+                        variant="destructive"
+                        size="sm"
+                      >
+                        <Trash2 className="mr-1 h-4 w-4" />
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Project</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this project? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction 
+                          onClick={handleDeleteProject} 
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          disabled={isDeleting}
+                        >
+                          {isDeleting ? 'Deleting...' : 'Delete'}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
               )}
             </div>
             
@@ -208,7 +268,8 @@ const ProjectDetails = () => {
                 id: project.id,
                 title: project.title,
                 description: project.description,
-                budget: project.budget.toString(),
+                budget: project.budget,
+                deadline: project.deadline,
                 clientId: project.client_id,
                 skills: project.skills || [],
                 createdAt: project.created_at

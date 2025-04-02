@@ -87,7 +87,7 @@ const Header: React.FC = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <AuthSection />
+            <AuthSection onLogin={() => {}} />
           )}
         </div>
       </div>
