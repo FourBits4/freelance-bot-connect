@@ -1,125 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Edit, Check, User } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Mail, ExternalLink } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { getProfileById, updateProfile, updateFreelancerProfile } from '@/services/supabaseService';
-
-interface Freelancer {
-  id: string;
-  fullName: string | null;
-  bio: string | null;
-  avatarUrl: string | null;
-  hourlyRate: number | null;
-  skills: string[] | null;
-  userType: string;
-}
+import { getProfileById, Profile } from '@/services/supabaseService';
 
 const FreelancerDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { toast: uiToast } = useToast();
   const { user } = useAuth();
   
-  const [freelancer, setFreelancer] = useState<Freelancer | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Update the hourly rate or skills reference
+  const hourlyRate = profile?.freelancer_profiles?.[0]?.hourly_rate || 'Not specified';
+  const skills = profile?.freelancer_profiles?.[0]?.skills || [];
   
   useEffect(() => {
-    const fetchFreelancer = async () => {
+    const fetchProfile = async () => {
       if (!id) return;
       
       setLoading(true);
       try {
         const profileData = await getProfileById(id);
-        setFreelancer({
-          id: profileData.id,
-          fullName: profileData.full_name,
-          bio: profileData.bio,
-          avatarUrl: profileData.avatar_url,
-          hourlyRate: profileData.freelancer_profiles?.[0]?.hourly_rate || 0,
-          skills: profileData.freelancer_profiles?.[0]?.skills || [],
-          userType: profileData.user_type,
-        });
-        setLoading(false);
+        setProfile(profileData);
       } catch (error) {
-        console.error('Error fetching freelancer:', error);
-        setError('Failed to load freelancer profile');
+        console.error('Error fetching profile:', error);
+        uiToast({
+          title: "Error",
+          description: "Failed to load freelancer profile. Please try again.",
+          variant: "destructive"
+        });
+      } finally {
         setLoading(false);
       }
     };
     
-    fetchFreelancer();
-  }, [id]);
+    fetchProfile();
+  }, [id, uiToast]);
   
-  const handleEditClick = () => {
-    setIsEditing(true);
-  };
-  
-  const handleCancelEdit = () => {
-    setIsEditing(false);
-  };
-  
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFreelancer(prev => ({
-      ...prev!,
-      [name]: value,
-    }));
-  };
-  
-  const handleSkillsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const skills = e.target.value.split(',').map(skill => skill.trim());
-    setFreelancer(prev => ({
-      ...prev!,
-      skills: skills,
-    }));
-  };
-  
-  const getInitials = (name: string) => {
-    return name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
-  };
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    setIsSubmitting(true);
-    try {
-      if (!id) throw new Error('Freelancer ID is missing');
-      
-      // Update core profile data
-      await updateProfile(id, {
-        full_name: freelancer!.fullName,
-        bio: freelancer!.bio,
-        // Don't include website since it doesn't exist in the Freelancer type
-      });
-      
-      // Update freelancer specific data
-      await updateFreelancerProfile(id, {
-        hourly_rate: freelancer!.hourlyRate,
-        skills: freelancer!.skills
-      });
-      
-      setIsEditing(false);
-      toast.success('Profile updated successfully!');
-    } catch (error: any) {
-      console.error('Error updating profile:', error);
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update profile. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsSubmitting(false);
+  // Replace toast.success with toast from sonner
+  const handleHireClick = () => {
+    if (!user) {
+      navigate('/auth');
+      return;
     }
+    
+    toast.success(`Contact ${profile?.full_name || 'Freelancer'} for hiring opportunities.`);
   };
   
   if (loading) {
@@ -128,8 +63,7 @@ const FreelancerDetails = () => {
         <Header />
         <main className="flex-1 container py-8">
           <div className="space-y-4">
-            <div className="bg-muted rounded-md h-24 animate-pulse-light" />
-            <div className="bg-muted rounded-md h-10 w-1/2 animate-pulse-light" />
+            <div className="bg-muted rounded-md h-40 animate-pulse-light" />
             <div className="bg-muted rounded-md h-60 animate-pulse-light" />
           </div>
         </main>
@@ -137,16 +71,14 @@ const FreelancerDetails = () => {
     );
   }
   
-  if (error || !freelancer) {
+  if (!profile) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 container py-8">
-          <div className="text-center py-8">
-            <h2 className="text-2xl font-bold mb-4">Freelancer Not Found</h2>
-            <p className="text-muted-foreground mb-6">{error || "Failed to load freelancer profile"}</p>
-            <Button onClick={() => navigate('/')}>Return Home</Button>
-          </div>
+        <main className="flex-1 container py-8 text-center">
+          <h2 className="text-2xl font-bold mb-4">Freelancer Not Found</h2>
+          <p className="text-muted-foreground mb-6">The freelancer profile you're looking for doesn't exist or has been removed.</p>
+          <Button onClick={() => navigate('/')}>Back to Home</Button>
         </main>
       </div>
     );
@@ -155,108 +87,93 @@ const FreelancerDetails = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container py-8">
-        <Card className="max-w-3xl mx-auto">
-          <CardHeader className="flex items-center justify-between">
-            <CardTitle className="text-2xl font-bold">Freelancer Profile</CardTitle>
-            {user?.id === freelancer.id && !isEditing && (
-              <Button variant="outline" size="sm" onClick={handleEditClick}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Profile
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center space-x-4 mb-6">
-              <Avatar className="h-16 w-16">
-                <AvatarImage src={freelancer.avatarUrl} alt={freelancer.fullName || 'Freelancer'} />
-                <AvatarFallback>{getInitials(freelancer.fullName || '')}</AvatarFallback>
-              </Avatar>
-              <div>
-                <CardTitle className="text-xl">{freelancer.fullName}</CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  {freelancer.userType === 'freelancer' ? 'Freelancer' : 'Client'}
-                </CardDescription>
-              </div>
-            </div>
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  type="text"
-                  id="fullName"
-                  name="fullName"
-                  value={freelancer.fullName || ''}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                  required
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="bio">Bio</Label>
-                <Input
-                  id="bio"
-                  name="bio"
-                  value={freelancer.bio || ''}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </div>
-              
-              {freelancer.userType === 'freelancer' && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="hourlyRate">Hourly Rate</Label>
-                    <Input
-                      type="number"
-                      id="hourlyRate"
-                      name="hourlyRate"
-                      value={freelancer.hourlyRate || 0}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="skills">Skills (comma separated)</Label>
-                    <Input
-                      type="text"
-                      id="skills"
-                      name="skills"
-                      value={freelancer.skills?.join(', ') || ''}
-                      onChange={handleSkillsChange}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                </>
-              )}
-              
-              {isEditing ? (
-                <div className="flex justify-end space-x-2">
-                  <Button variant="ghost" onClick={handleCancelEdit} disabled={isSubmitting}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" disabled={isSubmitting} className="bg-tg-primary hover:bg-tg-secondary">
-                    {isSubmitting ? (
-                      <>
-                        Updating...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="mr-2 h-4 w-4" />
-                        Save Changes
-                      </>
-                    )}
-                  </Button>
+      <main className="flex-1 container py-6">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="mb-4"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2">
+            <Card>
+              <CardHeader className="flex flex-row items-center gap-4">
+                <Avatar className="h-16 w-16">
+                  <AvatarImage src={profile.avatar_url || ''} alt={profile.full_name || ''} />
+                  <AvatarFallback>{profile.full_name?.charAt(0) || 'F'}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <CardTitle className="text-2xl">{profile.full_name}</CardTitle>
+                  <p className="text-muted-foreground">{profile.username || 'Freelancer'}</p>
                 </div>
-              ) : (
-                <Button onClick={() => navigate('/')}>Back to Home</Button>
-              )}
-            </form>
-          </CardContent>
-        </Card>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h3 className="font-medium mb-2">About</h3>
+                  <p className="text-muted-foreground">
+                    {profile.bio || 'This freelancer has not added a bio yet.'}
+                  </p>
+                </div>
+                
+                <div>
+                  <h3 className="font-medium mb-2">Skills</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {skills.length > 0 ? (
+                      skills.map((skill, index) => (
+                        <Badge key={index} variant="secondary">{skill}</Badge>
+                      ))
+                    ) : (
+                      <p className="text-muted-foreground">No skills listed</p>
+                    )}
+                  </div>
+                </div>
+                
+                {profile.website && (
+                  <div>
+                    <h3 className="font-medium mb-2">Website</h3>
+                    <a 
+                      href={profile.website} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-tg-primary hover:underline flex items-center"
+                    >
+                      {profile.website}
+                      <ExternalLink className="ml-1 h-3 w-3" />
+                    </a>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Freelancer Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground">Hourly Rate</h3>
+                  <p className="font-bold text-lg">
+                    {typeof hourlyRate === 'number' ? `$${hourlyRate}/hr` : hourlyRate}
+                  </p>
+                </div>
+                
+                <Button 
+                  onClick={handleHireClick}
+                  className="w-full bg-tg-primary hover:bg-tg-secondary"
+                >
+                  <Mail className="mr-2 h-4 w-4" />
+                  Contact to Hire
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </main>
     </div>
   );

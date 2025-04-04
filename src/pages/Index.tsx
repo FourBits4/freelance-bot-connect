@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
 import JobListing from '@/components/JobListing';
 import JobPostForm from '@/components/JobPostForm';
@@ -11,7 +12,7 @@ import { Project, getProjects, createProject } from '@/services/supabaseService'
 
 const Index = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { toast: uiToast } = useToast();
   const { user } = useAuth();
   
   const [jobs, setJobs] = useState<Project[]>([]);
@@ -26,23 +27,19 @@ const Index = () => {
         setJobs(initialJobs);
       } catch (error) {
         console.error('Error fetching jobs:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load jobs. Please try again.",
-          variant: "destructive"
-        });
+        toast.error("Failed to load jobs. Please try again.");
       } finally {
         setLoading(false);
       }
     };
     
     fetchJobs();
-  }, [toast]);
+  }, []);
   
   const toggleJobPostForm = () => {
     if (!user) {
       navigate('/auth');
-      toast({
+      uiToast({
         title: "Authentication Required",
         description: "You need to be logged in to post a job.",
       });
@@ -50,7 +47,7 @@ const Index = () => {
     }
     
     if (user.user_metadata?.user_type !== 'client') {
-      toast({
+      uiToast({
         title: "Unauthorized",
         description: "Only clients can post jobs.",
         variant: "destructive"

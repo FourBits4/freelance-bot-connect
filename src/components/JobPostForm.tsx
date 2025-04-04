@@ -22,10 +22,24 @@ const formSchema = z.object({
 });
 
 interface JobPostFormProps {
-  onSuccess: () => void;
+  defaultValues?: {
+    title: string;
+    description: string;
+    budget: number | string;
+    skills: string[];
+    deadline?: string;
+  };
+  onCancel: () => void;
+  onCreate: (formData: {
+    title: string;
+    description: string;
+    budget: string | number;
+    skills: string[];
+    deadline?: string;
+  }) => void;
 }
 
-const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
+const JobPostForm: React.FC<JobPostFormProps> = ({ defaultValues, onCancel, onCreate }) => {
   const { toast: uiToast } = useToast();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -80,7 +94,14 @@ const JobPostForm: React.FC<JobPostFormProps> = ({ onSuccess }) => {
       
       toast.success("Your job post has been created successfully!");
       form.reset();
-      onSuccess();
+      onCreate({
+        title: values.title,
+        description: values.description,
+        budget: values.budget,
+        skills: values.skills || [],
+        deadline: values.deadline
+      });
+      onCancel();
     } catch (error: any) {
       console.error('Error posting job:', error);
       uiToast({

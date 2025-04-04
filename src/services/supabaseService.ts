@@ -225,6 +225,7 @@ export const updateClientProfile = async (
 
 // Award project function
 export const awardProject = async (projectId: string, freelancerId: string): Promise<void> => {
+  // Let's use the RPC call explicitly specifying the parameters
   const { error } = await supabase
     .rpc('award_project', { 
       project_id: projectId, 
