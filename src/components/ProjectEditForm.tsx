@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -66,6 +65,8 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({ project, onSuccess, o
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
+      // We handle the date conversion inside the updateProject function now,
+      // so we can just pass the values directly
       await updateProject(project.id, values);
       toast.success('Project updated successfully!');
       onSuccess();

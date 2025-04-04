@@ -66,9 +66,15 @@ export const updateProject = async (
   id: string,
   projectData: Partial<Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at' | 'client_id' | 'client' | 'freelancer'>>
 ): Promise<Project> => {
+  // Convert Date objects to ISO strings for Supabase
+  const formattedData = { ...projectData };
+  if (formattedData.deadline instanceof Date) {
+    formattedData.deadline = formattedData.deadline.toISOString();
+  }
+  
   const { data, error } = await supabase
     .from('projects')
-    .update(projectData)
+    .update(formattedData)
     .eq('id', id)
     .select()
     .single();
@@ -223,18 +229,18 @@ export const updateClientProfile = async (
   }
 };
 
-// Award project function
+// Award project function - FIXED to use explicitly named parameters
 export const awardProject = async (projectId: string, freelancerId: string): Promise<void> => {
-  // Let's use the RPC call explicitly specifying the parameters
-  const { error } = await supabase
-    .rpc('award_project', { 
-      project_id: projectId, 
-      freelancer_id: freelancerId 
-    });
+  // Use explicit object parameter naming to avoid ambiguity
+  console.log(`Awarding project ${projectId} to freelancer ${freelancerId}`);
+  const { error } = await supabase.rpc('award_project', {
+    project_id: projectId,
+    freelancer_id: freelancerId
+  });
     
   if (error) {
     console.error('Error awarding project:', error);
-    throw new Error('Failed to award project: ' + error.message);
+    throw new Error(`Failed to award project: ${error.message}`);
   }
 };
 

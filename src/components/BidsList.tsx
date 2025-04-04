@@ -72,7 +72,8 @@ const BidsList: React.FC<BidsListProps> = ({
   const handleAwardProject = async (bid: Bid) => {
     setIsAwarding(true);
     try {
-      // Explicitly pass the parameters by name to avoid ambiguity
+      console.log(`Attempting to award project ${projectId} to freelancer ${bid.freelancer_id}`);
+      // Explicitly pass the parameters to avoid ambiguity
       await awardProject(projectId, bid.freelancer_id);
       
       const freelancerName = bid.profiles?.full_name || 'freelancer';
