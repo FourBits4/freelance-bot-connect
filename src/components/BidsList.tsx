@@ -72,9 +72,11 @@ const BidsList: React.FC<BidsListProps> = ({
   const handleAwardProject = async (bid: Bid) => {
     setIsAwarding(true);
     try {
+      // Explicitly pass the parameters by name to avoid ambiguity
       await awardProject(projectId, bid.freelancer_id);
       
-      toast.success(`Project awarded to ${bid.profiles?.full_name || 'freelancer'} successfully!`);
+      const freelancerName = bid.profiles?.full_name || 'freelancer';
+      toast.success(`Project awarded to ${freelancerName} successfully!`);
       
       if (onAwardSuccess) {
         onAwardSuccess();
