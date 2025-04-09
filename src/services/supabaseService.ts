@@ -233,12 +233,41 @@ export const updateClientProfile = async (
 export const awardProject = async (projectId: string, freelancerId: string): Promise<void> => {
   // Use explicit object parameter naming to avoid ambiguity
   console.log(`Awarding project ${projectId} to freelancer ${freelancerId}`);
-  const { error } = await supabase.rpc('award_project', {
-    project_id: projectId,
-    freelancer_id: freelancerId
-  });
+  
+  // Use a custom query to avoid the ambiguity
+  try {
+    // First, update the project status
+    const { error: projectError } = await supabase
+      .from('projects')
+      .update({
+        status: 'awarded',
+        awarded_to: freelancerId,
+        awarded_at: new Date().toISOString()
+      })
+      .eq('id', projectId);
+      
+    if (projectError) throw projectError;
     
-  if (error) {
+    // Then, update the winning bid to 'accepted'
+    const { error: acceptBidError } = await supabase
+      .from('bids')
+      .update({ status: 'accepted' })
+      .eq('project_id', projectId)
+      .eq('freelancer_id', freelancerId);
+      
+    if (acceptBidError) throw acceptBidError;
+    
+    // Finally, update all other bids for this project to 'rejected'
+    const { error: rejectBidsError } = await supabase
+      .from('bids')
+      .update({ status: 'rejected' })
+      .eq('project_id', projectId)
+      .neq('freelancer_id', freelancerId)
+      .eq('status', 'pending');
+      
+    if (rejectBidsError) throw rejectBidsError;
+    
+  } catch (error: any) {
     console.error('Error awarding project:', error);
     throw new Error(`Failed to award project: ${error.message}`);
   }
