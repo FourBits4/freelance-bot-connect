@@ -98,7 +98,7 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
           <div className="flex justify-center mt-6">
             <Button asChild>
               <a 
-                href="https://wa.me/c/2677287116" 
+                href="https://wa.me/c/26772871116" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
