@@ -11,9 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, User, Briefcase, Settings } from 'lucide-react';
+import { LogOut, User, Briefcase } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import AuthSection from '@/components/AuthSection';
 
 const Header: React.FC = () => {
   const { user, signOut, isClient } = useAuth();
@@ -87,7 +86,13 @@ const Header: React.FC = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <AuthSection onLogin={() => {}} />
+            <Button 
+              variant="default" 
+              onClick={() => navigate('/auth')} 
+              className="bg-tg-primary hover:bg-tg-secondary"
+            >
+              Login / Register
+            </Button>
           )}
         </div>
       </div>
