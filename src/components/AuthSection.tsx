@@ -30,7 +30,7 @@ const AuthSection = ({ onLogin }: AuthSectionProps) => {
   }, [onLogin]);
   
   return (
-    <div className="flex flex-col items-center justify-center p-4 min-h-[50vh]">
+    <div className="flex flex-col items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl text-tg-primary">Join FreelanceConnect</CardTitle>

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
@@ -14,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/components/ui/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Header from '@/components/Header';
+import AuthSection from '@/components/AuthSection';
 
 // Form validation schemas
 const loginSchema = z.object({
@@ -43,12 +43,17 @@ const Auth = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("login");
+  const [useTelegramAuth, setUseTelegramAuth] = useState(false);
 
   // If user is already logged in, redirect to home
   if (user) {
     navigate('/');
     return null;
   }
+
+  const handleTelegramLogin = () => {
+    setUseTelegramAuth(true);
+  };
 
   // Login form setup
   const loginForm = useForm<LoginFormValues>({
@@ -122,146 +127,103 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container py-8 flex items-center justify-center">
-        <Card className="w-full max-w-md">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="login">
-              <CardHeader>
-                <CardTitle>Login</CardTitle>
-                <CardDescription>
-                  Enter your credentials to access your account
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...loginForm}>
-                  <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
-                    <FormField
-                      control={loginForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input placeholder="your.email@example.com" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={loginForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Password</FormLabel>
-                          <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button 
-                      type="submit" 
-                      className="w-full bg-tg-primary hover:bg-tg-secondary" 
-                      disabled={isLoading}
-                    >
-                      {isLoading ? 'Logging in...' : 'Login'}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-            </TabsContent>
-            
-            <TabsContent value="register">
-              <CardHeader>
-                <CardTitle>Create an Account</CardTitle>
-                <CardDescription>
-                  Register to start freelancing or hiring
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...registerForm}>
-                  <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
-                    <FormField
-                      control={registerForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input placeholder="your.email@example.com" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={registerForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Password</FormLabel>
-                          <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={registerForm.control}
-                      name="fullName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Full Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="John Doe" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={registerForm.control}
-                      name="userType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>I am a</FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select user type" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="freelancer">Freelancer</SelectItem>
-                              <SelectItem value="client">Client</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    {userType === "freelancer" && (
-                      <>
+      <main className="flex-1 container py-8">
+        {useTelegramAuth ? (
+          <AuthSection onLogin={() => navigate('/')} />
+        ) : (
+          <div className="flex items-center justify-center">
+            <Card className="w-full max-w-md">
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="login">Login</TabsTrigger>
+                  <TabsTrigger value="register">Register</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="login">
+                  <CardHeader>
+                    <CardTitle>Login</CardTitle>
+                    <CardDescription>
+                      Enter your credentials to access your account
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...loginForm}>
+                      <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
                         <FormField
-                          control={registerForm.control}
-                          name="hourlyRate"
+                          control={loginForm.control}
+                          name="email"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Hourly Rate ($)</FormLabel>
+                              <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Input type="number" placeholder="25" {...field} />
+                                <Input placeholder="your.email@example.com" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={loginForm.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Password</FormLabel>
+                              <FormControl>
+                                <Input type="password" placeholder="••••••••" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button 
+                          type="submit" 
+                          className="w-full bg-tg-primary hover:bg-tg-secondary" 
+                          disabled={isLoading}
+                        >
+                          {isLoading ? 'Logging in...' : 'Login'}
+                        </Button>
+                      </form>
+                    </Form>
+                    <div className="mt-4">
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-background px-2 text-muted-foreground">
+                            Or continue with
+                          </span>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="w-full mt-4 bg-tg-primary text-white hover:bg-tg-secondary"
+                        onClick={handleTelegramLogin}
+                      >
+                        Telegram
+                      </Button>
+                    </div>
+                  </CardContent>
+                </TabsContent>
+                
+                <TabsContent value="register">
+                  <CardHeader>
+                    <CardTitle>Create an Account</CardTitle>
+                    <CardDescription>
+                      Register to start freelancing or hiring
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...registerForm}>
+                      <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
+                        <FormField
+                          control={registerForm.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email</FormLabel>
+                              <FormControl>
+                                <Input placeholder="your.email@example.com" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -269,52 +231,139 @@ const Auth = () => {
                         />
                         <FormField
                           control={registerForm.control}
-                          name="skills"
+                          name="password"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Skills</FormLabel>
+                              <FormLabel>Password</FormLabel>
                               <FormControl>
-                                <Input placeholder="React, Node.js, TypeScript (comma separated)" {...field} />
+                                <Input type="password" placeholder="••••••••" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                      </>
-                    )}
-                    
-                    {userType === "client" && (
-                      <FormField
-                        control={registerForm.control}
-                        name="company"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Company</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Your Company Name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                        <FormField
+                          control={registerForm.control}
+                          name="fullName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Full Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="John Doe" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="userType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>I am a</FormLabel>
+                              <Select 
+                                onValueChange={field.onChange} 
+                                defaultValue={field.value}
+                              >
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select user type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="freelancer">Freelancer</SelectItem>
+                                  <SelectItem value="client">Client</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        {userType === "freelancer" && (
+                          <>
+                            <FormField
+                              control={registerForm.control}
+                              name="hourlyRate"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Hourly Rate ($)</FormLabel>
+                                  <FormControl>
+                                    <Input type="number" placeholder="25" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={registerForm.control}
+                              name="skills"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Skills</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="React, Node.js, TypeScript (comma separated)" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </>
                         )}
-                      />
-                    )}
-                    
-                    <Button 
-                      type="submit" 
-                      className="w-full bg-tg-primary hover:bg-tg-secondary" 
-                      disabled={isLoading}
-                    >
-                      {isLoading ? 'Creating Account...' : 'Create Account'}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-            </TabsContent>
-          </Tabs>
-          <CardFooter className="text-center text-sm text-muted-foreground">
-            By continuing, you agree to our Terms of Service and Privacy Policy.
-          </CardFooter>
-        </Card>
+                        
+                        {userType === "client" && (
+                          <FormField
+                            control={registerForm.control}
+                            name="company"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Company</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Your Company Name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        )}
+                        
+                        <Button 
+                          type="submit" 
+                          className="w-full bg-tg-primary hover:bg-tg-secondary" 
+                          disabled={isLoading}
+                        >
+                          {isLoading ? 'Creating Account...' : 'Create Account'}
+                        </Button>
+                      </form>
+                    </Form>
+                    <div className="mt-4">
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-background px-2 text-muted-foreground">
+                            Or continue with
+                          </span>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="w-full mt-4 bg-tg-primary text-white hover:bg-tg-secondary"
+                        onClick={handleTelegramLogin}
+                      >
+                        Telegram
+                      </Button>
+                    </div>
+                  </CardContent>
+                </TabsContent>
+              </Tabs>
+              <CardFooter className="text-center text-sm text-muted-foreground">
+                By continuing, you agree to our Terms of Service and Privacy Policy.
+              </CardFooter>
+            </Card>
+          </div>
+        )}
       </main>
     </div>
   );
