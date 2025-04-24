@@ -32,7 +32,7 @@ const AuthSection = ({ onLogin, onBackToRegular }: AuthSectionProps) => {
   }, [onLogin]);
   
   return (
-    <div className="flex flex-col items-center justify-center w-full">
+   /* <div className="flex flex-col items-center justify-center w-full">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex items-center">
@@ -94,6 +94,7 @@ const AuthSection = ({ onLogin, onBackToRegular }: AuthSectionProps) => {
         </CardFooter>
       </Card>
     </div>
+    */
   );
 };
 
