@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { z } from 'zod';
@@ -129,7 +128,9 @@ const Auth = () => {
       <Header />
       <main className="flex-1 container py-8">
         {useTelegramAuth ? (
-          <AuthSection onLogin={() => navigate('/')} />
+          <div className="w-full flex justify-center">
+            <AuthSection onLogin={() => navigate('/')} />
+          </div>
         ) : (
           <div className="flex items-center justify-center">
             <Card className="w-full max-w-md">
