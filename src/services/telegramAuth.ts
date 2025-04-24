@@ -34,7 +34,7 @@ declare global {
 
 export const getTelegramUser = (): TelegramUser | null => {
   if (window.Telegram?.WebApp) {
-    return window.Telegram.WebApp.initDataUnsafe;
+    return window.Telegram.WebApp.initDataUnsafe.user;
   }
   
   // For development/testing, return mock user data
