@@ -18,7 +18,7 @@ const Auth = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("login");
-  const [useTelegramAuth, setUseTelegramAuth] = useState(false);
+  const [showTelegramAuth, setShowTelegramAuth] = useState(false);
 
   // If user is already logged in, redirect to home
   if (user) {
@@ -27,7 +27,11 @@ const Auth = () => {
   }
 
   const handleTelegramLogin = () => {
-    setUseTelegramAuth(true);
+    setShowTelegramAuth(true);
+  };
+
+  const handleRegularAuth = () => {
+    setShowTelegramAuth(false);
   };
 
   const handleLogin = async (values: LoginFormValues) => {
@@ -77,12 +81,15 @@ const Auth = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 container py-8">
-        {useTelegramAuth ? (
-          <div className="w-full flex justify-center">
-            <AuthSection onLogin={() => navigate('/')} />
-          </div>
-        ) : (
-          <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center">
+          {showTelegramAuth ? (
+            <div className="w-full max-w-md flex justify-center">
+              <AuthSection 
+                onLogin={() => navigate('/')} 
+                onBackToRegular={handleRegularAuth}
+              />
+            </div>
+          ) : (
             <Card className="w-full max-w-md">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-2">
@@ -115,7 +122,7 @@ const Auth = () => {
                         className="w-full mt-4 bg-tg-primary text-white hover:bg-tg-secondary"
                         onClick={handleTelegramLogin}
                       >
-                        Telegram
+                        Continue with Telegram
                       </Button>
                     </div>
                   </CardContent>
@@ -146,7 +153,7 @@ const Auth = () => {
                         className="w-full mt-4 bg-tg-primary text-white hover:bg-tg-secondary"
                         onClick={handleTelegramLogin}
                       >
-                        Telegram
+                        Continue with Telegram
                       </Button>
                     </div>
                   </CardContent>
@@ -156,8 +163,8 @@ const Auth = () => {
                 By continuing, you agree to our Terms of Service and Privacy Policy.
               </CardFooter>
             </Card>
-          </div>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );
