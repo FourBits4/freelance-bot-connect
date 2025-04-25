@@ -62,7 +62,7 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
   const currentAd = ads[currentAdIndex];
   const adLink = position === 'top' 
     ? "https://wa.me/c/26772871116"
-    : "https://www.titok.com/@blakking_?_t=ZM-8vp7b7vGSLF&_r=1";
+    : "https://www.tiktok.com/@blakking_?_t=ZM-8vp7b7vGSLF&_r=1";
 
   return (
     <>
