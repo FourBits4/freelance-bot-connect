@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 
@@ -66,10 +65,9 @@ export const updateProject = async (
   id: string,
   projectData: Partial<Omit<Project, 'id' | 'created_at' | 'updated_at' | 'status' | 'awarded_to' | 'awarded_at' | 'client_id' | 'client' | 'freelancer'>>
 ): Promise<Project> => {
-  // Convert Date objects to ISO strings for Supabase
   const formattedData = { ...projectData };
-  if (formattedData.deadline instanceof Date) {
-    formattedData.deadline = formattedData.deadline.toISOString();
+  if (formattedData.deadline) {
+    formattedData.deadline = new Date(formattedData.deadline).toISOString();
   }
   
   const { data, error } = await supabase
@@ -150,12 +148,17 @@ export const getFreelancers = async (): Promise<Profile[]> => {
   return data || [];
 };
 
-export const getProfileById = async (id: string): Promise<Profile> => {
-  console.log('Fetching profile with ID:', id);
-  
+export const getProfileById = async (id: string): Promise<Profile & {
+  freelancer_profiles?: { hourly_rate: number | null; skills: string[] | null }[];
+  client_profiles?: { company: string | null; position: string | null }[];
+}> => {
   const { data, error } = await supabase
     .from('profiles')
-    .select('*, freelancer_profiles(*), client_profiles(*)')
+    .select(`
+      *,
+      freelancer_profiles(*),
+      client_profiles(*)
+    `)
     .eq('id', id)
     .single();
     

@@ -1,5 +1,7 @@
 // This is a mock API service that would be replaced with real API calls in a production app
 
+import type { Database } from '@/integrations/supabase/types';
+
 export interface Job {
   id: string;
   title: string;

@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,6 +15,7 @@ import ClientDetails from "./pages/ClientDetails";
 import ClientProjects from "./pages/ClientProjects";
 import Register from "./pages/Register";
 import Auth from "./pages/Auth";
+import ProfileEdit from "./pages/ProfileEdit";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,7 @@ const App = () => (
               <Route path="/client/projects" element={<ClientProjects />} />
               <Route path="/register" element={<Register />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/profile/edit" element={<ProfileEdit />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
