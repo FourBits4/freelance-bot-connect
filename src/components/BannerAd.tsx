@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -59,13 +60,16 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
   if (ads.length === 0) return null;
 
   const currentAd = ads[currentAdIndex];
+  const adLink = position === 'top' 
+    ? "https://wa.me/c/26772871116"
+    : "https://www.titok.com/@blakking_?_t=ZM-8vp7b7vGSLF&_r=1";
 
   return (
     <>
       <div 
-        className={`w-full bg-gradient-to-r from-purple-100 to-pink-100 p-6 text-center cursor-pointer ${
-          position === 'top' ? 'border-b' : 'border-t'
-        } border-gray-200 transition-opacity duration-500`}
+        className={`w-full bg-gradient-to-r from-purple-100 to-pink-100 p-6 text-center cursor-pointer fixed ${
+          position === 'top' ? 'top-0' : 'bottom-0'
+        } left-0 z-50 transition-opacity duration-500`}
         onClick={() => setIsDialogOpen(true)}
       >
         <div className="container mx-auto flex items-center justify-center gap-4">
@@ -98,12 +102,12 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
           <div className="flex justify-center mt-6">
             <Button asChild>
               <a 
-                href="https://wa.me/c/26772871116" 
+                href={adLink}
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
               >
-                View WhatsApp Catalogue
+                {position === 'top' ? 'View WhatsApp Catalogue' : 'Follow us on TikTok'}
               </a>
             </Button>
           </div>

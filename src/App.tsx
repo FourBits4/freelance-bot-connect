@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,22 +22,23 @@ const App = () => (
     <AuthProvider>
       <TooltipProvider>
         <BannerAd position="top" />
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/projects/:id" element={<ProjectDetails />} />
-            <Route path="/projects/:id/edit" element={<ProjectEdit />} />
-            <Route path="/freelancers/:id" element={<FreelancerDetails />} />
-            <Route path="/clients/:id" element={<ClientDetails />} />
-            <Route path="/client/projects" element={<ClientProjects />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/auth" element={<Auth />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        <div className="pt-24 pb-24">
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/projects/:id" element={<ProjectDetails />} />
+              <Route path="/projects/:id/edit" element={<ProjectEdit />} />
+              <Route path="/freelancers/:id" element={<FreelancerDetails />} />
+              <Route path="/clients/:id" element={<ClientDetails />} />
+              <Route path="/client/projects" element={<ClientProjects />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </div>
         <BannerAd position="bottom" />
       </TooltipProvider>
     </AuthProvider>
