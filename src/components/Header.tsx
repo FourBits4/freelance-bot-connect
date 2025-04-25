@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, User, Briefcase } from 'lucide-react';
+import { LogOut, User, Briefcase, Settings } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 const Header: React.FC = () => {
@@ -71,6 +71,10 @@ const Header: React.FC = () => {
                 <DropdownMenuItem onClick={() => navigate(`/${user.user_metadata?.user_type}s/${user.id}`)}>
                   <User className="mr-2 h-4 w-4" />
                   <span>Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/profile/edit')}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Edit Profile</span>
                 </DropdownMenuItem>
                 {isClient && (
                   <DropdownMenuItem onClick={() => navigate('/client/projects')}>
