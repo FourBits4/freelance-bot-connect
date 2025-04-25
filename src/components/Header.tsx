@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -19,8 +18,13 @@ const Header: React.FC = () => {
   const navigate = useNavigate();
   
   const handleSignOut = async () => {
-    await signOut();
-    navigate('/auth');
+    try {
+      await signOut();
+      navigate('/auth');
+    } catch (error) {
+      console.error('Sign out error:', error);
+      navigate('/auth');
+    }
   };
   
   const getInitials = (name: string) => {

@@ -94,14 +94,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signOut = async () => {
     try {
+      // Make sure session is available before trying to sign out
+      if (!session) {
+        console.warn("No active session found when attempting to sign out");
+        // Clear any local user state to ensure UI shows logged out state
+        setUser(null);
+        setSession(null);
+        return;
+      }
+      
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      
+      // Explicitly clear user state regardless of API response
+      setUser(null);
+      setSession(null);
     } catch (error: any) {
+      console.error("Logout error:", error);
       toast({
         title: "Error",
         description: error.message || "An error occurred during sign out",
         variant: "destructive"
       });
+      
+      // Even if there's an error, we should reset the user state to ensure
+      // the UI shows logged out state
+      setUser(null);
+      setSession(null);
     }
   };
 
