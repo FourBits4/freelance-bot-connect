@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
@@ -11,18 +12,23 @@ import { ArrowLeft, Mail, ExternalLink } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { getProfileById, Profile } from '@/services/supabaseService';
 
+interface FreelancerProfile {
+  hourly_rate?: number | null;
+  skills?: string[] | null;
+}
+
+interface ExtendedProfile extends Profile {
+  freelancer_profiles?: FreelancerProfile[];
+}
+
 const FreelancerDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast: uiToast } = useToast();
   const { user } = useAuth();
   
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<ExtendedProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  
-  // Update the hourly rate or skills reference
-  const hourlyRate = profile?.freelancer_profiles?.[0]?.hourly_rate || 'Not specified';
-  const skills = profile?.freelancer_profiles?.[0]?.skills || [];
   
   useEffect(() => {
     const fetchProfile = async () => {
@@ -31,7 +37,7 @@ const FreelancerDetails = () => {
       setLoading(true);
       try {
         const profileData = await getProfileById(id);
-        setProfile(profileData);
+        setProfile(profileData as ExtendedProfile);
       } catch (error) {
         console.error('Error fetching profile:', error);
         uiToast({
@@ -46,6 +52,10 @@ const FreelancerDetails = () => {
     
     fetchProfile();
   }, [id, uiToast]);
+  
+  // Update the hourly rate or skills reference
+  const hourlyRate = profile?.freelancer_profiles?.[0]?.hourly_rate || 'Not specified';
+  const skills = profile?.freelancer_profiles?.[0]?.skills || [];
   
   // Replace toast.success with toast from sonner
   const handleHireClick = () => {
@@ -122,7 +132,7 @@ const FreelancerDetails = () => {
                 <div>
                   <h3 className="font-medium mb-2">Skills</h3>
                   <div className="flex flex-wrap gap-2">
-                    {skills.length > 0 ? (
+                    {skills && skills.length > 0 ? (
                       skills.map((skill, index) => (
                         <Badge key={index} variant="secondary">{skill}</Badge>
                       ))

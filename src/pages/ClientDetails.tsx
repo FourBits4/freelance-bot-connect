@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
@@ -8,13 +9,22 @@ import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { getProfileById, Profile } from '@/services/supabaseService';
 
+interface ClientProfile {
+  company?: string | null;
+  position?: string | null;
+}
+
+interface ExtendedProfile extends Profile {
+  client_profiles?: ClientProfile[];
+}
+
 const ClientDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
   
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<ExtendedProfile | null>(null);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
@@ -32,7 +42,7 @@ const ClientDetails = () => {
       setLoading(true);
       try {
         const profileData = await getProfileById(id);
-        setProfile(profileData);
+        setProfile(profileData as ExtendedProfile);
       } catch (error) {
         console.error('Error fetching client details:', error);
         toast({

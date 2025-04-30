@@ -11,27 +11,33 @@ export type Database = {
     Tables: {
       banner_ads: {
         Row: {
+          background_color: string | null
           created_at: string | null
           description: string
           id: string
+          image_url: string | null
           is_active: boolean | null
           position: string
           title: string
           updated_at: string | null
         }
         Insert: {
+          background_color?: string | null
           created_at?: string | null
           description: string
           id?: string
+          image_url?: string | null
           is_active?: boolean | null
           position: string
           title: string
           updated_at?: string | null
         }
         Update: {
+          background_color?: string | null
           created_at?: string | null
           description?: string
           id?: string
+          image_url?: string | null
           is_active?: boolean | null
           position?: string
           title?: string
