@@ -20,6 +20,8 @@ interface BannerAd {
   description: string;
   position: 'top' | 'bottom';
   is_active: boolean;
+  background_color?: string;
+  image_url?: string;
 }
 
 const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
@@ -38,7 +40,10 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
       if (!error && data) {
         const typedAds = data.map(ad => ({
           ...ad,
-          position: ad.position as 'top' | 'bottom'
+          position: ad.position as 'top' | 'bottom',
+          // Set default background color if none provided
+          background_color: ad.background_color || 
+            (position === 'top' ? 'from-purple-100 to-pink-100' : 'from-blue-100 to-teal-100')
         }));
         setAds(typedAds);
       }
@@ -64,16 +69,30 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
     ? "https://wa.me/c/26772871116"
     : "https://www.tiktok.com/@blakking_?_t=ZM-8vp7b7vGSLF&_r=1";
 
+  // Default image if none provided
+  const defaultImage = position === 'top'
+    ? "https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
+    : "https://images.unsplash.com/photo-1488972685288-c3fd157d7c7a?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80";
+  
+  const imageUrl = currentAd.image_url || defaultImage;
+
   return (
     <>
       <div 
-        className={`w-full bg-gradient-to-r from-purple-100 to-pink-100 p-6 text-center cursor-pointer fixed ${
+        className={`w-full bg-gradient-to-r ${currentAd.background_color} p-4 text-center cursor-pointer fixed ${
           position === 'top' ? 'top-0' : 'bottom-0'
         } left-0 z-50 transition-opacity duration-500`}
         onClick={() => setIsDialogOpen(true)}
       >
-        <div className="container mx-auto flex items-center justify-center gap-4">
-          <div className="flex-1 text-center">
+        <div className="container mx-auto flex items-center justify-between gap-4">
+          <div className="flex-shrink-0 w-16 h-16 md:w-24 md:h-24 overflow-hidden rounded-lg">
+            <img 
+              src={imageUrl}
+              alt={currentAd.title} 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="flex-1 text-left">
             <h3 className="text-lg font-semibold text-gray-800">
               {currentAd.title}
             </h3>
@@ -99,6 +118,13 @@ const BannerAd: React.FC<BannerAdProps> = ({ position }) => {
               </div>
             </DialogDescription>
           </DialogHeader>
+          <div className="mt-4 flex justify-center">
+            <img 
+              src={imageUrl} 
+              alt="Ad Banner" 
+              className="rounded-lg w-3/4 h-40 object-cover"
+            />
+          </div>
           <div className="flex justify-center mt-6">
             <Button asChild>
               <a 
