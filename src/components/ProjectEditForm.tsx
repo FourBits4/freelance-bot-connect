@@ -66,10 +66,10 @@ const ProjectEditForm: React.FC<ProjectEditFormProps> = ({ project, onSuccess, o
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-      // Convert date to string before passing to updateProject if it exists
+      // Convert date to ISO string for the API
       const projectData = {
         ...values,
-        // No need to convert deadline as it's handled within updateProject
+        deadline: values.deadline ? values.deadline.toISOString() : undefined,
       };
       
       await updateProject(project.id, projectData);

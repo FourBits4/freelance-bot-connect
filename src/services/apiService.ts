@@ -125,7 +125,7 @@ export const getJobs = (): Promise<Job[]> => {
   });
 };
 
-export const getJobById = (id: number): Promise<Job> => {
+export const getJobById = (id: string): Promise<Job> => {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       const job = JOBS.find(j => j.id === id);
